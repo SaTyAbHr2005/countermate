@@ -32,7 +32,7 @@ The numbers are decided by transparent rules, not by the AI: only units that wil
 ## Capabilities and Constraints
 
 - Built: CSV ingest with row-level errors, triage engine, pricing and bundles, WhatsApp links, multilingual templates, promo API (Gemini, then Groq, then templates), Google sign-in, MongoDB Atlas history (snapshots, promotions), health endpoint.
-- To build in the UI phase: story page, app shell, triage board, item detail, promo studio, poster with QR, supplier reorder, history and trends, photo and voice entry, assistant chat.
+- To build in the UI phase: story page, app shell, triage board, item detail, promo studio, poster with QR, supplier reorder, history and trends, assistant chat, and four ways in without a spreadsheet: Make my stock list (starter catalogue per shop type, plus and minus buttons, expiry chips), photo of the register or a supplier bill with a check screen, voice entry and camera barcode scan, plus a downloadable template.
 - Interface labels: English, Hindi and more Indian languages. Promotional copy already supports en, hi, Hinglish, mr, bn, ta, te, or.
 - No login is required to try the product: the demo shop with 30 days of history is public.
 - Free tools and tiers only; deployed on Vercel.

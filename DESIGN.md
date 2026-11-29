@@ -146,7 +146,8 @@ Creative text technique per section (story page):
 - **A slip:** item name, the single most important number (offer price, reorder quantity or days left) in large type, one-line reason, one primary button ("Make offer", "Reorder", "Return list", "Remove from shelf").
 - **Item sheet:** a bottom sheet on phones and a side panel on desktop. It shows the reason in plain words, the numbers behind it (stock, sold per day, days left, cost and price), and the actions.
 - **Promo studio:** message preview with language chips, "Send on WhatsApp", the printable poster with QR, "Print" and "Save image".
-- **Add stock:** tabs for Paste, Upload, Photo of register, Speak, and Try a demo shop.
+- **Add stock:** one screen with six large choices, each with an icon and a one-line description: **Make my stock list** (no file needed), **Photo of register or bill**, **Upload a sheet**, **Paste from Excel**, **Speak**, and **Try a demo shop**. A **Download template** link sits under Upload.
+- **Update today's stock:** yesterday's list with large plus and minus buttons per item, a search box, and one Save button.
 - **History** (signed in or demo): sales-speed sparkline per item, trend arrows, promotions with rupees recovered.
 - **Assistant:** an "Ask" button bottom-right opening a chat panel.
 - **Sticky bottom action bar** on phones for the one primary action of the current screen.
@@ -205,13 +206,41 @@ A torn handbill: "This page fell off the wall." with a button back to the shop.
 ### Flows
 
 1. **First visit:** story page, then Open the demo shop, then the board with three "Do this now" cards. Tap "Make offer" on the bread slip, choose Hinglish, Send on WhatsApp. Done in under a minute.
-2. **Own stock:** Add stock, then paste, upload, photograph the register, or speak. Imported rows appear on a confirm screen with any problem rows highlighted; nothing is saved until the owner taps Save.
+2. **Own stock:** Add stock, then make a list in the app, photograph the register, upload or paste a sheet, or speak. Every route ends on the same check screen with problem rows highlighted; nothing is saved until the owner taps Save.
 3. **Daily use (signed in):** open the app, tap Update today's stock, adjust only the numbers that changed with plus and minus buttons, save. Sales speed and trends update from the history.
 4. **Reorder:** the reorder lane's "Send list to supplier" opens WhatsApp with the supplier's number and the full list.
 
-### Photo of the register
+### Ways to get stock in
 
-The owner takes or picks a photo. It is shrunk in the browser (longest side 1600px), sent once to the server, read by Gemini's image model, and returned as rows on the confirm screen, each editable. Unreadable cells are left blank and highlighted. The photo itself is not stored.
+| The shop keeps stock in | Route in CounterMate |
+|---|---|
+| Nothing yet | Make my stock list |
+| A paper register or supplier bills | Photo of register or bill |
+| Excel or Google Sheets | Upload a sheet, or paste the cells |
+| Their head | Speak, or Make my stock list |
+
+### Make my stock list (no spreadsheet)
+
+1. **Pick the shop type:** Kirana, Bakery, Medical store, Dairy, Fruit and vegetables, or Other.
+2. **Starter list:** 30 to 50 items that shop type usually stocks, each with its unit and category already set, shown as cards. The owner unticks what they don't sell instead of typing what they do. The starter catalogue is bundled with the app and lists common product names only, with no prices claimed as current.
+3. **Numbers only:** each card has large minus and plus buttons for quantity (tap the number to type), a price field, and expiry chips: Today, 3 days, 1 week, 1 month, No expiry, or Pick a date. Cost price sits under "More".
+4. **Add a missing item:** a name box that suggests matches from the catalogue as the owner types, in English or Hindi; the microphone button ("Bees packet Parle-G, pachchees rupaye"); or **Scan barcode** with the phone camera, offered only where the browser supports barcode detection, so no scanner is needed.
+5. **Save:** the triage board appears straight away. The list can be downloaded as a spreadsheet at any time.
+
+### Photo of the register or a bill
+
+1. The owner takes a photo or picks one from the gallery; a long register can be several photos.
+2. In the browser, the photo is resized (longest side 1600px) and redrawn on a canvas, which strips its location and camera metadata before upload.
+3. The server sends it once to Gemini's image model, which is instructed to return only structured rows and to mark any cell it cannot read instead of guessing. It understands English, Hindi and Hinglish handwriting, shop shorthand (pkt, dz, ×, @25, MRP 50, ditto marks) and ignores crossed-out lines. Supplier bills and printed invoices work the same way.
+4. The rows go through the same validation as a spreadsheet upload. The photo is not stored.
+5. **Check screen:** the photo and the rows side by side on desktop, stacked on phones. Unclear cells are blank and highlighted in canary yellow with a "Please check" label; every cell is editable with the same plus and minus buttons and expiry chips; rows can be deleted or added. Nothing is saved until Save.
+6. **If the AI is busy or down:** the photo still shows with an empty list beside it, so the owner can type rows while looking at it.
+
+On later days the owner photographs only that day's page, or uses Update today's stock.
+
+### Download template
+
+A CSV with the right headings and five sample rows to overwrite, built with the existing export function, which neutralises spreadsheet formulas.
 
 ### Assistant ("Ask CounterMate")
 
