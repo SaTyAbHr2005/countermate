@@ -290,6 +290,21 @@
   border-radius: 2px;
   box-shadow: 0 24px 40px -22px rgb(0 0 0 / 0.7);
 }
+.s-bill[data-paper='canary'] {
+  background: #f6d44b;
+}
+.s-bill[data-paper='rose'] {
+  background: #f4afc0;
+}
+.s-bill[data-paper='mint'] {
+  background: #a7ddbf;
+}
+.s-bill[data-paper='sky'] {
+  background: #b3cfea;
+}
+.s-bill[data-paper='buff'] {
+  background: #e2d3ae;
+}
 .s-bill:nth-child(odd) {
   transform: rotate(-1.2deg);
 }

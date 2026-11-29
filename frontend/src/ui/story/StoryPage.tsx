@@ -15,6 +15,7 @@ import { summarize, triageAll, type TriageResult } from '../../../../shared/core
 import { loadSampleShop } from '../../../../shared/data/sampleShops';
 import { BrandMark } from '../Brand';
 import { BLANK_SHOP, readSavedShop, storeShop } from '../app/useShop';
+import { prefersReducedMotion } from '../motion';
 import { navigate } from '../router';
 import type { Bill, HandbillScene } from './handbills';
 import './story.css';
@@ -47,9 +48,6 @@ function useDemo() {
     };
   }, []);
 }
-
-const prefersReduced = () =>
-  typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const REGISTER = [
   { hand: 'Britannia bread — 18 pkt — exp kal', lane: 'clear' },
@@ -167,7 +165,7 @@ export default function StoryPage() {
     : '';
 
   // Typewriter for the WhatsApp bubble; instant for reduced motion.
-  const reduced = prefersReduced();
+  const reduced = prefersReducedMotion();
   useEffect(() => {
     if (reduced) return;
     let n = 0;
@@ -190,7 +188,7 @@ export default function StoryPage() {
     let scene: HandbillScene | null = null;
     let trigger: ScrollTrigger | null = null;
     let cancelled = false;
-    const still = prefersReduced();
+    const still = prefersReducedMotion();
     // Five handbills printed from the demo shop's real triage.
     const c = demo.clearance;
     const bills: Bill[] = [
@@ -263,7 +261,7 @@ export default function StoryPage() {
 
   // Scroll story: Lenis smooth scroll driving GSAP ScrollTrigger timelines.
   useEffect(() => {
-    if (prefersReduced()) return;
+    if (prefersReducedMotion()) return;
     const lenis = new Lenis({ lerp: 0.1 });
     lenis.on('scroll', ScrollTrigger.update);
     const tick = (time: number) => lenis.raf(time * 1000);
@@ -482,7 +480,7 @@ export default function StoryPage() {
             Five problems a corner shop knows. Five fixes.
           </h2>
           <div className="s-track">
-            <article className="s-bill" style={{ background: '#F6D44B' }}>
+            <article className="s-bill" data-paper="canary">
               <h3>Stock expires on the shelf</h3>
               <p>
                 {demo.clear?.item.name}: <span className="s-mark">{demo.clear?.reason}</span>
@@ -496,7 +494,7 @@ export default function StoryPage() {
                 Discounted only on the units that won’t sell in time, never below cost.
               </p>
             </article>
-            <article className="s-bill" style={{ background: '#F4AFC0' }}>
+            <article className="s-bill" data-paper="rose">
               <h3>Money stuck in dead stock</h3>
               <p>
                 {demo.dead?.item.name}: <span className="s-mark">{demo.dead?.reason}</span>
@@ -508,7 +506,7 @@ export default function StoryPage() {
               )}
               <p className="s-bill-note">Paired with something that sells, as a bundle.</p>
             </article>
-            <article className="s-bill" style={{ background: '#A7DDBF' }}>
+            <article className="s-bill" data-paper="mint">
               <h3>Fast sellers run out</h3>
               <p>
                 {demo.reorder?.item.name}: <span className="s-mark">{demo.reorder?.reason}</span>
@@ -518,7 +516,7 @@ export default function StoryPage() {
               </p>
               <p className="s-bill-note">One tap sends the list to the supplier on WhatsApp.</p>
             </article>
-            <article className="s-bill" style={{ background: '#B3CFEA' }}>
+            <article className="s-bill" data-paper="sky">
               <h3>No time to market</h3>
               <p>
                 <span className="s-mark">The offer message is written for you</span>, in English,
@@ -528,7 +526,7 @@ export default function StoryPage() {
                 Send it to your customers’ group, or print the poster with a QR code.
               </p>
             </article>
-            <article className="s-bill" style={{ background: '#E2D3AE' }}>
+            <article className="s-bill" data-paper="buff">
               <h3>Records on paper</h3>
               <p>
                 <span className="s-mark">Upload, paste or download our template.</span> Day-first

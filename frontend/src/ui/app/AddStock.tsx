@@ -111,12 +111,7 @@ export function AddStock({ onItems, onDemo }: AddStockProps) {
 
   const icon = { size: 28, strokeWidth: 1.75, 'aria-hidden': true } as const;
   const back = (
-    <button
-      type="button"
-      className="btn btn-ghost"
-      style={{ justifySelf: 'start' }}
-      onClick={() => setStep('choose')}
-    >
+    <button type="button" className="btn btn-ghost btn-start" onClick={() => setStep('choose')}>
       {t.back}
     </button>
   );
@@ -161,12 +156,7 @@ export function AddStock({ onItems, onDemo }: AddStockProps) {
             onChange={(e) => readFile(e.target.files?.[0])}
           />
         </label>
-        <button
-          type="button"
-          className="btn btn-ghost"
-          style={{ justifySelf: 'start' }}
-          onClick={downloadTemplate}
-        >
+        <button type="button" className="btn btn-ghost btn-start" onClick={downloadTemplate}>
           <Download size={20} strokeWidth={1.75} aria-hidden="true" />
           {t.wayTemplate}
         </button>

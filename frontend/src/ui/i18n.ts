@@ -18,7 +18,6 @@ const en = {
   doNow: 'Do this now',
   nothingUrgent: 'Nothing urgent today. Your shelf is in good shape.',
   board: 'Your shelf, sorted',
-  nothingHere: 'Nothing here today',
   sendSupplier: 'Send list to supplier',
   makeOffer: 'Make offer',
   makeBundle: 'Make bundle offer',
@@ -33,7 +32,6 @@ const en = {
   cost: 'Cost price',
   price: 'Selling price',
   atRiskShort: 'At risk',
-  why: 'Why',
   message: 'WhatsApp message',
   messageLang: 'Message language',
   writing: 'Writing the message…',
@@ -69,7 +67,6 @@ const en = {
   confirmRemove: 'Take this item off your stock list?',
   newShop: 'Clear and start over',
   confirmClear: 'Remove all items from this device and start again?',
-  storyLink: 'About CounterMate',
   daysAgo: 'days ago',
   daysToGo: 'days left',
   ofStock: 'days of stock',
@@ -78,8 +75,6 @@ const en = {
   itemsFound: 'items ready',
   readError: 'That file could not be read. Save it as CSV and try again.',
   history: 'Dashboard',
-  chartStock: 'Stock value, last 30 days',
-  chartSold: 'Units sold per day',
   chartRisk: 'Money at risk today',
   historyEmpty:
     'History starts after your second day. Sign in and update your stock each day, and sales speed and trends will appear here.',
@@ -143,7 +138,6 @@ const en = {
   mkNeedPrice: 'Add a selling price for',
   needNumber: 'Add your shop’s WhatsApp number so the QR code on the poster reaches you.',
   replaceStock: 'This replaces your current stock list. Continue?',
-  storageError: 'This browser is not saving data (private mode?). Allow site data and try again.',
 } as const;
 
 export type Strings = Record<keyof typeof en, string>;
@@ -160,7 +154,6 @@ const hi: Strings = {
   doNow: 'अभी यह करें',
   nothingUrgent: 'आज कुछ ज़रूरी नहीं। आपकी शेल्फ़ ठीक है।',
   board: 'आपकी शेल्फ़, छँटी हुई',
-  nothingHere: 'आज यहाँ कुछ नहीं',
   sendSupplier: 'सप्लायर को लिस्ट भेजें',
   makeOffer: 'ऑफ़र बनाएँ',
   makeBundle: 'जोड़ी ऑफ़र बनाएँ',
@@ -175,7 +168,6 @@ const hi: Strings = {
   cost: 'ख़रीद दाम',
   price: 'बिक्री दाम',
   atRiskShort: 'दाँव पर',
-  why: 'क्यों',
   message: 'व्हाट्सऐप संदेश',
   messageLang: 'संदेश की भाषा',
   writing: 'संदेश लिखा जा रहा है…',
@@ -211,7 +203,6 @@ const hi: Strings = {
   confirmRemove: 'यह आइटम स्टॉक लिस्ट से हटाएँ?',
   newShop: 'सब हटाकर फिर शुरू करें',
   confirmClear: 'इस फ़ोन से सारे आइटम हटाकर फिर शुरू करें?',
-  storyLink: 'CounterMate के बारे में',
   daysAgo: 'दिन पहले',
   daysToGo: 'दिन बचे',
   ofStock: 'दिन का स्टॉक',
@@ -220,8 +211,6 @@ const hi: Strings = {
   itemsFound: 'आइटम तैयार',
   readError: 'यह फ़ाइल पढ़ी नहीं जा सकी। CSV में सेव करके फिर कोशिश करें।',
   history: 'डैशबोर्ड',
-  chartStock: 'स्टॉक की कीमत, पिछले 30 दिन',
-  chartSold: 'रोज़ बिके नग',
   chartRisk: 'आज दाँव पर पैसा',
   historyEmpty:
     'दूसरे दिन से हिसाब दिखेगा। साइन इन करें और रोज़ स्टॉक अपडेट करें, फिर बिक्री की रफ़्तार और रुझान यहाँ दिखेंगे।',
@@ -285,7 +274,6 @@ const hi: Strings = {
   mkNeedPrice: 'बिक्री दाम डालें',
   needNumber: 'दुकान का व्हाट्सऐप नंबर डालें, ताकि पोस्टर का QR कोड आप तक पहुँचे।',
   replaceStock: 'इससे आपकी मौजूदा स्टॉक लिस्ट बदल जाएगी। आगे बढ़ें?',
-  storageError: 'यह ब्राउज़र डेटा सेव नहीं कर रहा (प्राइवेट मोड?)। साइट डेटा की अनुमति देकर फिर कोशिश करें।',
 };
 
 export const STRINGS: Record<UiLang, Strings> = { en, hi };

@@ -41,9 +41,7 @@ function Details({ result: r, offer, shop, onView, onRemove, onSent }: ItemSheet
   return (
     <>
       <p>
-        <span className="slip-name" style={{ fontWeight: 700 }}>
-          {LANE_NAMES[lang][r.lane]}.{' '}
-        </span>
+        <strong className="slip-name">{LANE_NAMES[lang][r.lane]}. </strong>
         {reasonFor(r, lang)}
       </p>
       <dl className="facts">
@@ -76,7 +74,7 @@ function Details({ result: r, offer, shop, onView, onRemove, onSent }: ItemSheet
         {r.moneyAtRisk > 0 && (
           <div>
             <dt>{t.atRiskShort}</dt>
-            <dd style={{ color: 'var(--stamp-text)' }}>{rupees(r.moneyAtRisk)}</dd>
+            <dd className="at-risk">{rupees(r.moneyAtRisk)}</dd>
           </div>
         )}
       </dl>
@@ -174,19 +172,12 @@ function OfferStudio({
 
   return (
     <>
-      <button
-        type="button"
-        className="btn btn-ghost"
-        style={{ justifySelf: 'start' }}
-        onClick={() => onView('details')}
-      >
+      <button type="button" className="btn btn-ghost btn-start" onClick={() => onView('details')}>
         {t.back}
       </button>
 
-      <fieldset style={{ border: 0, padding: 0, margin: 0 }}>
-        <legend className="notice" style={{ marginBottom: 8 }}>
-          {t.messageLang}
-        </legend>
+      <fieldset className="plain">
+        <legend className="notice">{t.messageLang}</legend>
         <div className="chips">
           {langs.map((l) => (
             <button
@@ -207,7 +198,7 @@ function OfferStudio({
         </div>
       </fieldset>
 
-      <section aria-labelledby="msg-h" style={{ display: 'grid', gap: 10 }}>
+      <section aria-labelledby="msg-h" className="stack">
         <h3 id="msg-h">{t.message}</h3>
         <p className="message" aria-busy={copy === null} aria-live="polite">
           {copy ? copy.text : t.writing}
@@ -232,7 +223,7 @@ function OfferStudio({
         </a>
       </section>
 
-      <section aria-labelledby="poster-h" style={{ display: 'grid', gap: 12 }}>
+      <section aria-labelledby="poster-h" className="stack">
         <h3 id="poster-h">{t.poster}</h3>
         <div className="field">
           <label htmlFor={phoneId}>Shop WhatsApp number for the QR code</label>

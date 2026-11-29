@@ -210,6 +210,26 @@ textarea {
   flex: none;
 }
 
+/* Small layout helpers used inside sheets. */
+.btn-start {
+  justify-self: start;
+}
+.stack {
+  display: grid;
+  gap: 12px;
+}
+fieldset.plain {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+fieldset.plain > legend {
+  margin-bottom: 8px;
+}
+.at-risk {
+  color: var(--stamp-text);
+}
+
 /* ---------- Chips ---------- */
 .chips {
   display: flex;
@@ -529,6 +549,7 @@ textarea {
 }
 .lane-chev {
   flex: none;
+  margin-left: auto;
   transition: transform 180ms var(--ease-out);
 }
 .lane[open] .lane-chev {
