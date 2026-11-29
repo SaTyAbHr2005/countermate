@@ -101,7 +101,8 @@ const en = {
   signOut: 'Sign out',
   signedIn: 'Signed in. Today’s stock saves to your account.',
   syncFailed: 'Could not save to your account. Your stock is still on this device.',
-  gisFailed: 'Google sign-in could not load. Check your connection and try again.',
+  gisFailed:
+    'Google sign-in could not load in this browser. Open CounterMate in Chrome, Safari or Edge and try again. Everything else works without signing in.',
   demoHistory: 'Sample history for the demo shop.',
   needOwnStock: 'Add your own stock to start saving history.',
   useAccountStock: 'Your account has saved stock. Replace the list on this device with it?',
@@ -235,7 +236,8 @@ const hi: Strings = {
   signOut: 'साइन आउट',
   signedIn: 'साइन इन हो गया। आज का स्टॉक आपके खाते में सेव होगा।',
   syncFailed: 'खाते में सेव नहीं हुआ। स्टॉक इस फ़ोन पर सुरक्षित है।',
-  gisFailed: 'Google साइन इन लोड नहीं हुआ। इंटरनेट जाँचकर फिर कोशिश करें।',
+  gisFailed:
+    'इस ब्राउज़र में Google साइन इन लोड नहीं हुआ। CounterMate को Chrome, Safari या Edge में खोलकर फिर कोशिश करें। बाकी सब बिना साइन इन के चलता है।',
   demoHistory: 'डेमो दुकान का नमूना हिसाब।',
   needOwnStock: 'हिसाब सेव करने के लिए अपना स्टॉक जोड़ें।',
   useAccountStock: 'आपके खाते में सेव स्टॉक है। इस फ़ोन की लिस्ट उससे बदलें?',

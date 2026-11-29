@@ -49,6 +49,7 @@ export function GoogleButton({ clientId, onCredential, failedText }: GoogleButto
 
   useEffect(() => {
     let live = true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     loadGis()
       .then((gis) => {
         if (!live || !host.current) return;
@@ -63,10 +64,18 @@ export function GoogleButton({ clientId, onCredential, failedText }: GoogleButto
           shape: 'rectangular',
           width: 280,
         });
+        // Google draws a clickable frame over its button once it loads. If the
+        // browser blocks that frame (or the site address is not allowed for
+        // this client), the button would look fine but do nothing on click.
+        timer = setTimeout(() => {
+          const frame = host.current?.querySelector('iframe');
+          if (live && (!frame || frame.offsetHeight === 0)) setFailed(true);
+        }, 6000);
       })
       .catch(() => live && setFailed(true));
     return () => {
       live = false;
+      clearTimeout(timer);
     };
   }, [clientId]);
 
