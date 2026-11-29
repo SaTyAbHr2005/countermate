@@ -130,6 +130,15 @@ async function readCapped(request: Request, max: number): Promise<string | null>
  * when configured, and falls back to built-in templates on any failure.
  */
 export async function handlePromo(request: Request, deps: PromoDeps): Promise<Response> {
+  // Every response carries an id that also appears in the server log, so a
+  // reported problem can be traced without logging anyone's data.
+  const requestId = crypto.randomUUID();
+  const response = await respond(request, deps, requestId);
+  response.headers.set('X-Request-Id', requestId);
+  return response;
+}
+
+async function respond(request: Request, deps: PromoDeps, requestId: string): Promise<Response> {
   if (!request.headers.get('content-type')?.toLowerCase().startsWith('application/json')) {
     return json(415, { error: 'Send JSON.' });
   }
@@ -169,7 +178,7 @@ export async function handlePromo(request: Request, deps: PromoDeps): Promise<Re
   } catch (err) {
     // Log the failure type only, never the request contents or the key.
     const status = err instanceof GeminiError ? (err.status ?? 'network') : 'unknown';
-    deps.log?.(`promo: AI copy unavailable (${status}); using templates`);
+    deps.log?.(`promo ${requestId}: AI copy unavailable (${status}); using templates`);
     return json(200, templateResponse(req));
   }
 }

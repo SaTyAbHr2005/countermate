@@ -200,3 +200,17 @@ describe('POST /api/promo body limits', () => {
     expect((await handlePromo(post(withZwj), deps({ apiKey: undefined }))).status).toBe(200);
   });
 });
+
+describe('POST /api/promo tracing', () => {
+  it('tags every response with a request id that matches the log line', async () => {
+    const log = vi.fn();
+    const fetchImpl = vi.fn(async () => new Response('down', { status: 503 }));
+    const res = await handlePromo(post(validBody), deps({ fetchImpl, log }));
+    const id = res.headers.get('x-request-id');
+    expect(id).toMatch(/^[0-9a-f-]{36}$/);
+    expect(log.mock.calls[0]![0]).toContain(id);
+
+    const rejected = await handlePromo(post('nope', { 'content-type': 'text/plain' }), deps());
+    expect(rejected.headers.get('x-request-id')).toBeTruthy();
+  });
+});

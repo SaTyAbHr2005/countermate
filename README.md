@@ -31,4 +31,8 @@ Without them the app still works and uses built-in message templates.
 
 ## Design
 
-See [ARCHITECTURE.md](ARCHITECTURE.md) for the system design, triage rules, edge cases and security model.
+See [ARCHITECTURE.md](ARCHITECTURE.md) for the system design, triage rules, edge cases and security model, and [SECURITY.md](SECURITY.md) for how data is handled and how to report a problem.
+
+## License
+
+[MIT](LICENSE)
