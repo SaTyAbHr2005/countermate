@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, Moon, Plus, Sun, Truck } from 'lucide-react';
+import { ChevronDown, Moon, Plus, Store, Sun, Truck } from 'lucide-react';
 import { rupees } from '../../../../shared/core/templates';
 import { LANES, type Lane, type TriageResult } from '../../../../shared/core/triage';
 import { BrandMark } from '../Brand';
@@ -8,6 +8,7 @@ import { useTheme } from '../prefs';
 import { navigate } from '../router';
 import { AddStock } from './AddStock';
 import { ItemSheet } from './ItemSheet';
+import { ShopDetails } from './ShopDetails';
 import { Sheet } from './Sheet';
 import { orderLink, Slip, type SheetView } from './Slip';
 import { useShop } from './useShop';
@@ -54,6 +55,7 @@ export function ShopApp({ onLang }: ShopAppProps) {
   const [theme, toggleTheme] = useTheme();
   const shop = useShop();
   const [adding, setAdding] = useState(false);
+  const [editing, setEditing] = useState(false);
   const [openItem, setOpenItem] = useState<{ id: string; view: SheetView } | null>(null);
   const [toast, setToast] = useState('');
   const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -119,6 +121,16 @@ export function ShopApp({ onLang }: ShopAppProps) {
               </option>
             ))}
           </select>
+          {shop.shop && (
+            <button
+              type="button"
+              className="btn btn-ghost btn-icon"
+              onClick={() => setEditing(true)}
+            >
+              <Store size={22} strokeWidth={1.75} aria-hidden="true" />
+              <span className="sr-only">{t.shopDetails}</span>
+            </button>
+          )}
           <button type="button" className="btn btn-ghost btn-icon" onClick={toggleTheme}>
             {theme === 'dark' ? (
               <Sun size={22} strokeWidth={1.75} aria-hidden="true" />
@@ -204,14 +216,7 @@ export function ShopApp({ onLang }: ShopAppProps) {
               </div>
               {LANES.map((lane) => {
                 const rows = d.results.filter((r) => r.lane === lane);
-                if (rows.length === 0) {
-                  return (
-                    <p key={lane} className="lane-empty">
-                      <span className="lane-swatch" style={{ background: SWATCH[lane] }} />
-                      {LANE_NAMES[lang][lane]}: {t.nothingHere}
-                    </p>
-                  );
-                }
+                if (rows.length === 0) return null;
                 return (
                   <details key={lane} className="lane" open={lane !== 'healthy'}>
                     <summary>
@@ -228,7 +233,16 @@ export function ShopApp({ onLang }: ShopAppProps) {
                     </summary>
                     <div className="lane-body">
                       {lane === 'reorder' && (
-                        <div className="lane-tools">
+                        <div className="lane-tools actions">
+                          {!shop.shop?.supplierWhatsapp && (
+                            <button
+                              type="button"
+                              className="btn btn-primary"
+                              onClick={() => setEditing(true)}
+                            >
+                              {t.addSupplier}
+                            </button>
+                          )}
                           <a
                             className="btn"
                             href={orderLink(shop.shop!, rows)}
@@ -251,6 +265,14 @@ export function ShopApp({ onLang }: ShopAppProps) {
                 );
               })}
             </section>
+            {LANES.some((l) => d.summary.counts[l] === 0) && (
+              <p className="lane-empty">
+                {t.nothingIn}:{' '}
+                {LANES.filter((l) => d.summary.counts[l] === 0)
+                  .map((l) => LANE_NAMES[lang][l])
+                  .join(', ')}
+              </p>
+            )}
           </>
         )}
       </main>
@@ -269,6 +291,7 @@ export function ShopApp({ onLang }: ShopAppProps) {
             shop.setItems(items);
             setAdding(false);
             say(t.loaded);
+            if (!shop.shop || shop.shop.name === 'My shop') setEditing(true);
           }}
           onDemo={(id) => {
             shop.loadDemo(id);
@@ -289,6 +312,19 @@ export function ShopApp({ onLang }: ShopAppProps) {
             onRemove={() => remove(current.item.id)}
             onSent={say}
             onShopChange={shop.updateShop}
+          />
+        )}
+      </Sheet>
+
+      <Sheet open={editing} onClose={() => setEditing(false)} title={t.shopDetails}>
+        {shop.shop && (
+          <ShopDetails
+            shop={shop.shop}
+            onSave={(patch) => {
+              shop.updateShop(patch);
+              setEditing(false);
+              say(t.saved);
+            }}
           />
         )}
       </Sheet>

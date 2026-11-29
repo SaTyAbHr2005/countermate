@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { ClipboardPaste, Download, FileSpreadsheet, Store } from 'lucide-react';
+import { ClipboardPaste, Download, FileSpreadsheet, ListPlus, Store } from 'lucide-react';
 import {
   itemsToCsv,
   MAX_BYTES,
@@ -9,8 +9,9 @@ import {
 import type { Item } from '../../../../shared/core/schema';
 import { loadSampleShop, type SampleShopId } from '../../../../shared/data/sampleShops';
 import { useT } from '../i18n';
+import { MakeList } from './MakeList';
 
-type Step = 'choose' | 'upload' | 'paste' | 'demo' | 'check';
+type Step = 'choose' | 'make' | 'upload' | 'paste' | 'demo' | 'check';
 
 interface AddStockProps {
   onItems: (items: Item[]) => void;
@@ -119,6 +120,15 @@ export function AddStock({ onItems, onDemo }: AddStockProps) {
       {t.back}
     </button>
   );
+
+  if (step === 'make') {
+    return (
+      <div ref={box} className="step">
+        {back}
+        <MakeList onItems={(items) => onItems(items)} />
+      </div>
+    );
+  }
 
   if (step === 'upload') {
     return (
@@ -250,6 +260,12 @@ export function AddStock({ onItems, onDemo }: AddStockProps) {
     <div ref={box} className="step">
       <p>{t.ways}</p>
       <ul className="ways">
+        <Way
+          icon={<ListPlus {...icon} />}
+          title={t.wayMake}
+          sub={t.wayMakeSub}
+          onClick={() => setStep('make')}
+        />
         <Way
           icon={<FileSpreadsheet {...icon} />}
           title={t.wayUpload}

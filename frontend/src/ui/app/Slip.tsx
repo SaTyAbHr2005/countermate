@@ -4,7 +4,8 @@ import { rupees, supplierOrderMessage } from '../../../../shared/core/templates'
 import type { TriageResult } from '../../../../shared/core/triage';
 import { whatsappLink } from '../../../../shared/core/whatsapp';
 import type { Strings } from '../i18n';
-import { useT } from '../i18n';
+import { reasonFor } from './reasons';
+import { useLang, useT } from '../i18n';
 
 export type SheetView = 'details' | 'offer';
 
@@ -63,6 +64,7 @@ interface SlipProps {
 
 export function Slip({ result: r, offer, shop, onOpen, onRemove, onSent }: SlipProps) {
   const t = useT();
+  const lang = useLang();
   const f = figure(r, offer, t);
 
   let action = null;
@@ -109,7 +111,7 @@ export function Slip({ result: r, offer, shop, onOpen, onRemove, onSent }: SlipP
           </s>
         )}
       </p>
-      <p className="slip-reason">{r.reason}</p>
+      <p className="slip-reason">{reasonFor(r, lang)}</p>
       {action}
     </article>
   );

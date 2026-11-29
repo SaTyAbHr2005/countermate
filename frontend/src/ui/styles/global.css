@@ -794,6 +794,91 @@ textarea {
   color: var(--ok);
 }
 
+/* ---------- Make my stock list ---------- */
+.mk-list {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.mk-row {
+  display: grid;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+.mk-row[data-on='true'] {
+  border-color: var(--ink);
+  background: color-mix(in srgb, var(--stock-mint) 28%, var(--sheet));
+}
+.mk-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.mk-name {
+  flex: 1;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.mk-name small {
+  font-weight: 450;
+  color: var(--ink-soft);
+}
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.stepper input {
+  width: 3.5rem;
+  min-height: var(--tap);
+  text-align: center;
+  font-weight: 700;
+  border: 1.5px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--sheet);
+}
+.mk-more {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.mk-more label {
+  display: grid;
+  gap: 4px;
+}
+.mk-more input,
+.mk-more select,
+.sheet-form select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 1.5px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--sheet);
+}
+.mk-add {
+  display: flex;
+  gap: 8px;
+}
+.mk-add input {
+  flex: 1;
+}
+.mk-save {
+  position: sticky;
+  bottom: 0;
+}
+.sheet-form {
+  display: grid;
+  gap: 18px;
+}
+
 /* ---------- Empty state ---------- */
 .empty {
   display: grid;

@@ -81,6 +81,43 @@ describe('the app', () => {
   });
 });
 
+describe('without a spreadsheet', () => {
+  it('makes a stock list from the starter catalogue, then asks for shop details', async () => {
+    at('/app');
+    const { container } = render(<App />);
+    await userEvent.click(screen.getAllByRole('button', { name: 'Add stock' })[0]!);
+    await userEvent.click(screen.getByRole('button', { name: /Make my stock list/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Bakery' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Make my list (0)' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Tap + on at least one item first.');
+
+    await userEvent.click(screen.getByRole('button', { name: 'One more Veg puff' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Make my list (1)' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Add a selling price for: Veg puff');
+
+    await userEvent.type(screen.getByLabelText('Selling price (₹)'), '20');
+    await userEvent.click(screen.getByRole('button', { name: 'Make my list (1)' }));
+    expect(await screen.findByLabelText('Shop name')).toBeInTheDocument();
+    expect((await axe(container)).violations).toHaveLength(0);
+
+    await userEvent.type(screen.getByLabelText('Shop name'), 'Anand Bakery');
+    await userEvent.type(screen.getByLabelText('Supplier’s WhatsApp number'), '123');
+    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
+    await userEvent.clear(screen.getByLabelText('Supplier’s WhatsApp number'));
+    await userEvent.type(screen.getByLabelText('Supplier’s WhatsApp number'), '98765 43210');
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(screen.getByText('Anand Bakery')).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'Veg puff' }).length).toBeGreaterThan(0);
+  });
+
+  it('shows item reasons in Hindi when the interface is Hindi', async () => {
+    at('/app?demo=kirana');
+    render(<App />);
+    await userEvent.selectOptions(screen.getByLabelText('Language'), 'hi');
+    expect(screen.getAllByText(/एक्सपायरी .* से पहले नहीं बिकेंगे/).length).toBeGreaterThan(0);
+  });
+});
+
 describe('not found', () => {
   it('offers a way back to the shop', async () => {
     at('/missing-page');

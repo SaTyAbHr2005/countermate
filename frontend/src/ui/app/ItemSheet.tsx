@@ -9,6 +9,7 @@ import { normalizeIndianMobile, whatsappLink } from '../../../../shared/core/wha
 import { requestPromos } from '../../services/promoClient';
 import { LANE_NAMES, useLang, useT } from '../i18n';
 import { orderLink, returnLink, type SheetView } from './Slip';
+import { reasonFor } from './reasons';
 
 interface ItemSheetProps {
   result: TriageResult;
@@ -41,7 +42,7 @@ function Details({ result: r, offer, shop, onView, onRemove, onSent }: ItemSheet
         <span className="slip-name" style={{ fontWeight: 700 }}>
           {LANE_NAMES[lang][r.lane]}.{' '}
         </span>
-        {r.reason}
+        {reasonFor(r, lang)}
       </p>
       <dl className="facts">
         <div>
@@ -124,6 +125,10 @@ function OfferStudio({
   const copy = written?.key === copyKey ? written : null;
   const [qr, setQr] = useState('');
   const [phone, setPhone] = useState(shop.whatsapp ?? '');
+  const [allLangs, setAllLangs] = useState(false);
+  const langs = LANGUAGES.filter(
+    (l) => allLangs || l === 'en' || l === 'hi' || l === 'hi-Latn' || l === lang,
+  );
 
   // Keyed on the offer's content, so saving the shop's number doesn't refetch the copy.
   const offerJson = JSON.stringify(offer);
@@ -179,7 +184,7 @@ function OfferStudio({
           {t.messageLang}
         </legend>
         <div className="chips">
-          {LANGUAGES.map((l) => (
+          {langs.map((l) => (
             <button
               key={l}
               type="button"
@@ -190,6 +195,11 @@ function OfferStudio({
               {LANGUAGE_LABELS[l].split(' (')[0]}
             </button>
           ))}
+          {!allLangs && (
+            <button type="button" className="chip" onClick={() => setAllLangs(true)}>
+              {t.moreLangs}
+            </button>
+          )}
         </div>
       </fieldset>
 
