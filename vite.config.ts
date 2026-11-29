@@ -8,10 +8,9 @@ const ROOT = resolve(import.meta.dirname);
 
 /** Routes served by the files in /api, exactly as Vercel deploys them. */
 const API_ROUTES: Record<string, string> = Object.fromEntries(
-  ['promo', 'health', 'auth', 'shop', 'snapshots', 'promotions', 'assistant', 'summary'].map((name) => [
-    `/api/${name}`,
-    resolve(ROOT, 'api', `${name}.ts`),
-  ]),
+  ['promo', 'health', 'auth', 'shop', 'snapshots', 'promotions', 'assistant', 'summary'].map(
+    (name) => [`/api/${name}`, resolve(ROOT, 'api', `${name}.ts`)],
+  ),
 );
 
 /**
@@ -80,6 +79,8 @@ export default defineConfig(({ mode }) => {
         provider: 'v8',
         include: ['shared/core/**', 'frontend/src/services/**', 'backend/**'],
         reporter: ['text', 'html', 'lcov'],
+        // CI fails if coverage drops below these floors.
+        thresholds: { statements: 90, branches: 82, functions: 85, lines: 92 },
       },
     },
   };
