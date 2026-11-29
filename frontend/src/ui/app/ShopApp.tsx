@@ -20,7 +20,7 @@ import { useShop } from './useShop';
 import { useShopSync } from './useShopSync';
 import { useToast } from './useToast';
 
-type Panel = 'add' | 'details' | 'dashboard' | 'account' | null;
+type Panel = 'add' | 'details' | 'dashboard' | null;
 
 interface ShopAppProps {
   onLang: (l: UiLang) => void;
@@ -33,10 +33,12 @@ export function ShopApp({ onLang }: ShopAppProps) {
   const [panel, setPanel] = useState<Panel>(null);
   const [openItem, setOpenItem] = useState<{ id: string; view: SheetView } | null>(null);
   const close = () => setPanel(null);
+  // The account sheet can open on top of another sheet (e.g. from the dashboard).
+  const [accountOpen, setAccountOpen] = useState(false);
 
   const acct = useAccount();
   const shop = useShop(acct.status.kind === 'signedIn');
-  const sync = useShopSync({ shop, acct, t, say, onSignedIn: close });
+  const sync = useShopSync({ shop, acct, t, say, onSignedIn: () => setAccountOpen(false) });
   const hist = useHistory(shop.demoId, sync.signedIn, sync.version);
   const d = shop.derived;
 
@@ -81,7 +83,7 @@ export function ShopApp({ onLang }: ShopAppProps) {
       <button
         type="button"
         className={primary ? 'btn btn-primary' : 'btn'}
-        onClick={() => setPanel('account')}
+        onClick={() => setAccountOpen(true)}
       >
         {t.signIn}
       </button>
@@ -113,7 +115,7 @@ export function ShopApp({ onLang }: ShopAppProps) {
         hasBoard={!!d}
         onLang={onLang}
         onDashboard={() => setPanel('dashboard')}
-        onAccount={() => setPanel('account')}
+        onAccount={() => setAccountOpen(true)}
         onShopDetails={shop.shop ? () => setPanel('details') : undefined}
         onAddStock={() => setPanel('add')}
       />
@@ -210,26 +212,25 @@ export function ShopApp({ onLang }: ShopAppProps) {
 
       <Sheet open={panel === 'dashboard'} onClose={close} title={t.history}>
         {shop.demoId && <p className="src-note">{t.demoHistory}</p>}
+        {!hist.data && d && <History {...historyProps} snapshots={[]} promotions={[]} />}
         {hist.error && (
           <p className="notice" data-tone="error">
             {hist.error}
           </p>
         )}
-        {hist.data ? (
+        {hist.data && (
           <History
             {...historyProps}
             snapshots={hist.data.snapshots}
             promotions={hist.data.promotions}
             onSold={hist.data.own ? sync.recordSold : undefined}
           />
-        ) : (
-          d && <History {...historyProps} snapshots={[]} promotions={[]} />
         )}
       </Sheet>
 
       <Sheet
-        open={panel === 'account'}
-        onClose={close}
+        open={accountOpen}
+        onClose={() => setAccountOpen(false)}
         title={sync.signedIn ? t.signOut : t.signInTitle}
       >
         <AccountSheet
@@ -241,7 +242,7 @@ export function ShopApp({ onLang }: ShopAppProps) {
             // sign in never sees or uploads this shop's stock.
             void acct.signOut();
             shop.clear();
-            close();
+            setAccountOpen(false);
           }}
         />
       </Sheet>

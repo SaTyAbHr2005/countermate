@@ -218,6 +218,12 @@ textarea {
   display: grid;
   gap: 12px;
 }
+.stack-tight {
+  gap: 10px;
+}
+strong.slip-name {
+  font-weight: 700;
+}
 fieldset.plain {
   border: 0;
   padding: 0;

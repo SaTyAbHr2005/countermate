@@ -198,7 +198,7 @@ function OfferStudio({
         </div>
       </fieldset>
 
-      <section aria-labelledby="msg-h" className="stack">
+      <section aria-labelledby="msg-h" className="stack stack-tight">
         <h3 id="msg-h">{t.message}</h3>
         <p className="message" aria-busy={copy === null} aria-live="polite">
           {copy ? copy.text : t.writing}
