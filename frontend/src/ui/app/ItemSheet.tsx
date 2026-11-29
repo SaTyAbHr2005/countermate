@@ -20,6 +20,8 @@ interface ItemSheetProps {
   onRemove: () => void;
   onSent: (message: string) => void;
   onShopChange: (patch: Partial<Shop>) => void;
+  /** Called once the owner opens WhatsApp with the offer. */
+  onOfferSent?: (offer: PromoOffer, qty: number) => void;
 }
 
 const round = (n: number) => Math.round(n * 10) / 10;
@@ -112,6 +114,8 @@ function OfferStudio({
   onView,
   onSent,
   onShopChange,
+  onOfferSent,
+  result,
 }: ItemSheetProps & { offer: PromoOffer }) {
   const t = useT();
   const phoneId = useId();
@@ -217,7 +221,10 @@ function OfferStudio({
           rel="noopener noreferrer"
           onClick={(e) => {
             if (!copy) e.preventDefault();
-            else onSent(t.offerOpened);
+            else {
+              onSent(t.offerOpened);
+              onOfferSent?.(offer, result.item.qty);
+            }
           }}
         >
           <MessageCircle size={20} strokeWidth={1.75} aria-hidden="true" />

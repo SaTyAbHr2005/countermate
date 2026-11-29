@@ -879,6 +879,92 @@ textarea {
   gap: 18px;
 }
 
+/* ---------- History ---------- */
+.hist-block {
+  display: grid;
+  gap: 12px;
+}
+.hist-big strong {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--ok);
+}
+.hist-items,
+.hist-promos {
+  display: grid;
+  gap: 0;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.hist-items li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 72px;
+  grid-template-areas: 'name spark' 'num trend';
+  gap: 2px 12px;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.hist-name {
+  grid-area: name;
+  font-weight: 600;
+}
+.spark {
+  grid-area: spark;
+  width: 72px;
+  height: 28px;
+  color: var(--press);
+}
+.hist-num {
+  grid-area: num;
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+.hist-trend {
+  grid-area: trend;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  justify-self: end;
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+.hist-trend[data-dir='up'] {
+  color: var(--ok);
+}
+.hist-trend[data-dir='down'] {
+  color: var(--stamp-text);
+}
+.hist-promos li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.hist-promos .hist-name {
+  flex-basis: 100%;
+}
+.hist-sold {
+  display: grid;
+  gap: 4px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.hist-sold input {
+  width: 5rem;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 1.5px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+.gsi-host {
+  min-height: 44px;
+}
+
 /* ---------- Empty state ---------- */
 .empty {
   display: grid;

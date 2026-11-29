@@ -57,6 +57,10 @@ function initialState(): ShopState | null {
  */
 export function useShop() {
   const [state, setState] = useState<ShopState | null>(initialState);
+  const [demoId, setDemoId] = useState<SampleShopId | null>(() => {
+    const d = new URLSearchParams(location.search).get('demo');
+    return isSample(d) ? d : null;
+  });
 
   const save = useCallback((next: ShopState | null) => {
     setState(next);
@@ -66,6 +70,7 @@ export function useShop() {
   const loadDemo = useCallback(
     (id: SampleShopId) => {
       save(loadSampleShop(id));
+      setDemoId(id);
       history.replaceState(null, '', `/app?demo=${id}`);
     },
     [save],
@@ -73,10 +78,22 @@ export function useShop() {
 
   const setItems = useCallback(
     (items: Item[]) => {
-      save({ shop: state?.shop ?? BLANK_SHOP, items });
+      // A demo's profile is not the owner's: start their own shop fresh.
+      save({ shop: !demoId && state ? state.shop : BLANK_SHOP, items });
+      setDemoId(null);
       history.replaceState(null, '', '/app');
     },
-    [save, state],
+    [save, state, demoId],
+  );
+
+  /** Replaces everything with the signed-in shop's saved profile and stock. */
+  const restore = useCallback(
+    (shop: Shop, items: Item[]) => {
+      save({ shop, items });
+      setDemoId(null);
+      history.replaceState(null, '', '/app');
+    },
+    [save],
   );
 
   const updateShop = useCallback(
@@ -97,6 +114,7 @@ export function useShop() {
 
   const clear = useCallback(() => {
     save(null);
+    setDemoId(null);
     history.replaceState(null, '', '/app');
   }, [save]);
 
@@ -115,6 +133,8 @@ export function useShop() {
     shop: state?.shop ?? null,
     items: state?.items ?? [],
     derived,
+    demoId,
+    restore,
     loadDemo,
     setItems,
     updateShop,

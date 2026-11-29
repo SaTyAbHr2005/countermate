@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, Moon, Plus, Store, Sun, Truck } from 'lucide-react';
+import { ChartLine, ChevronDown, Moon, Plus, Store, Sun, Truck, UserRound } from 'lucide-react';
+import { todayIso } from '../../../../shared/core/dates';
+import type { PromoOffer } from '../../../../shared/core/promo';
+import { account } from '../../services/accountClient';
 import { rupees } from '../../../../shared/core/templates';
 import { LANES, type Lane, type TriageResult } from '../../../../shared/core/triage';
 import { BrandMark } from '../Brand';
@@ -8,7 +11,10 @@ import { useTheme } from '../prefs';
 import { navigate } from '../router';
 import { AddStock } from './AddStock';
 import { ItemSheet } from './ItemSheet';
+import { GoogleButton } from './GoogleButton';
+import { History } from './History';
 import { ShopDetails } from './ShopDetails';
+import { useAccount, useHistory } from './useAccount';
 import { Sheet } from './Sheet';
 import { orderLink, Slip, type SheetView } from './Slip';
 import { useShop } from './useShop';
@@ -56,6 +62,13 @@ export function ShopApp({ onLang }: ShopAppProps) {
   const shop = useShop();
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [viewingHistory, setViewingHistory] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const acct = useAccount();
+  const signedIn = acct.status.kind === 'signedIn';
+  const ownShop = signedIn && !shop.demoId;
+  const [histVersion, setHistVersion] = useState(0);
+  const hist = useHistory(shop.demoId, signedIn, histVersion);
   const [openItem, setOpenItem] = useState<{ id: string; view: SheetView } | null>(null);
   const [toast, setToast] = useState('');
   const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -72,6 +85,50 @@ export function ShopApp({ onLang }: ShopAppProps) {
     shop.removeItem(id);
     setOpenItem(null);
     say(t.removed);
+  };
+
+  // Signed in with the owner's own stock: save today's list to the account
+  // shortly after it changes, so history builds up day by day.
+  const items = shop.items;
+  const syncFailed = t.syncFailed;
+  useEffect(() => {
+    if (!ownShop || items.length === 0) return;
+    const id = setTimeout(() => {
+      account
+        .saveSnapshot(todayIso(), items)
+        .then(() => setHistVersion((v) => v + 1))
+        .catch(() => setToast(syncFailed));
+    }, 1200);
+    return () => clearTimeout(id);
+  }, [ownShop, items, syncFailed]);
+
+  const onCredential = async (credential: string) => {
+    const serverShop = await acct.signIn(credential);
+    if (!serverShop) return;
+    setAccountOpen(false);
+    say(t.signedIn);
+    // Own stock on this device wins; otherwise pick up the latest saved day.
+    if (!shop.demoId && shop.items.length > 0) {
+      if (shop.shop?.name === 'My shop') shop.restore(serverShop, shop.items);
+      return;
+    }
+    const saved = await account.snapshots(7).catch(() => []);
+    const latest = saved[saved.length - 1];
+    if (latest) shop.restore(serverShop, latest.items);
+  };
+
+  const logOffer = (offer: PromoOffer, qty: number) => {
+    if (!ownShop) return;
+    account
+      .logPromotion({
+        offerId: offer.id,
+        kind: offer.kind,
+        itemName: offer.kind === 'clearance' ? offer.itemName : offer.slowName,
+        unitPrice: offer.kind === 'clearance' ? offer.offerPrice : offer.bundlePrice,
+        unitsOffered: Math.max(1, Math.round(offer.kind === 'clearance' ? offer.unitsLeft : qty)),
+      })
+      .then(() => setHistVersion((v) => v + 1))
+      .catch(() => say(t.syncFailed));
   };
 
   const d = shop.derived;
@@ -121,6 +178,31 @@ export function ShopApp({ onLang }: ShopAppProps) {
               </option>
             ))}
           </select>
+          {hist.data && (
+            <button
+              type="button"
+              className="btn btn-ghost btn-icon"
+              onClick={() => setViewingHistory(true)}
+            >
+              <ChartLine size={22} strokeWidth={1.75} aria-hidden="true" />
+              <span className="sr-only">{t.history}</span>
+            </button>
+          )}
+          {acct.status.kind === 'signedOut' && (
+            <button type="button" className="btn btn-ghost" onClick={() => setAccountOpen(true)}>
+              {t.signIn}
+            </button>
+          )}
+          {signedIn && (
+            <button
+              type="button"
+              className="btn btn-ghost btn-icon"
+              onClick={() => setAccountOpen(true)}
+            >
+              <UserRound size={22} strokeWidth={1.75} aria-hidden="true" />
+              <span className="sr-only">{t.signOut}</span>
+            </button>
+          )}
           {shop.shop && (
             <button
               type="button"
@@ -312,6 +394,7 @@ export function ShopApp({ onLang }: ShopAppProps) {
             onRemove={() => remove(current.item.id)}
             onSent={say}
             onShopChange={shop.updateShop}
+            onOfferSent={logOffer}
           />
         )}
       </Sheet>
@@ -322,10 +405,73 @@ export function ShopApp({ onLang }: ShopAppProps) {
             shop={shop.shop}
             onSave={(patch) => {
               shop.updateShop(patch);
+              if (ownShop && shop.shop)
+                account.saveShop({ ...shop.shop, ...patch }).catch(() => say(t.syncFailed));
               setEditing(false);
               say(t.saved);
             }}
           />
+        )}
+      </Sheet>
+
+      <Sheet open={viewingHistory} onClose={() => setViewingHistory(false)} title={t.history}>
+        {shop.demoId && <p className="src-note">{t.demoHistory}</p>}
+        {hist.error && (
+          <p className="notice" data-tone="error">
+            {hist.error}
+          </p>
+        )}
+        {hist.data && (
+          <History
+            snapshots={hist.data.snapshots}
+            promotions={hist.data.promotions}
+            onSold={
+              hist.data.own
+                ? (id, sold) =>
+                    account.recordSold(id, sold).then(() => setHistVersion((v) => v + 1))
+                : undefined
+            }
+          />
+        )}
+      </Sheet>
+
+      <Sheet
+        open={accountOpen}
+        onClose={() => setAccountOpen(false)}
+        title={signedIn ? t.signOut : t.signInTitle}
+      >
+        {acct.status.kind === 'signedOut' && (
+          <>
+            <p>{t.signInBody}</p>
+            <GoogleButton
+              clientId={acct.status.clientId}
+              onCredential={(c) => void onCredential(c)}
+              failedText={t.gisFailed}
+            />
+            {acct.error && (
+              <p className="notice" data-tone="error" role="alert">
+                {acct.error}
+              </p>
+            )}
+            <a className="src-note" href="/privacy.html">
+              Privacy policy
+            </a>
+          </>
+        )}
+        {signedIn && (
+          <>
+            <p>{shop.demoId ? t.needOwnStock : t.signedIn}</p>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                void acct.signOut();
+                setAccountOpen(false);
+              }}
+            >
+              {t.signOut}
+            </button>
+          </>
         )}
       </Sheet>
 
