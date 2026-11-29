@@ -17,7 +17,7 @@ import { BrandMark } from '../Brand';
 import { BLANK_SHOP, readSavedShop } from '../app/useShop';
 import { writePref } from '../prefs';
 import { navigate } from '../router';
-import type { HandbillScene } from './handbills';
+import type { Bill, HandbillScene } from './handbills';
 import './story.css';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -191,11 +191,58 @@ export default function StoryPage() {
     let trigger: ScrollTrigger | null = null;
     let cancelled = false;
     const still = prefersReduced();
+    // Five handbills printed from the demo shop's real triage.
+    const c = demo.clearance;
+    const bills: Bill[] = [
+      {
+        paper: '#B3CFEA',
+        label: 'Send back',
+        item: 'Near-expiry medicine',
+        figure: 'Return',
+        note: 'Never advertised, back to the supplier',
+      },
+      {
+        paper: '#A7DDBF',
+        label: 'Reorder',
+        item: demo.reorder?.item.name ?? 'Maggi Noodles',
+        figure: `${demo.reorder?.reorderQty ?? 0} ${demo.reorder?.item.unit ?? ''}`.trim(),
+        note: 'Runs out before the next delivery',
+      },
+      {
+        paper: '#F4AFC0',
+        label: 'Bundle offer',
+        item:
+          demo.bundle?.kind === 'bundle'
+            ? `${demo.bundle.slowName} + ${demo.bundle.partnerName}`
+            : (demo.dead?.item.name ?? 'Slow seller'),
+        figure: demo.bundle?.kind === 'bundle' ? rupees(demo.bundle.bundlePrice) : '₹0',
+        note: 'Not selling? Pair it with a fast seller',
+      },
+      {
+        paper: '#F4F5F1',
+        label: 'Money at risk',
+        item: demo.shop.name,
+        figure: rupees(Math.round(demo.summary.moneyAtRisk)),
+        note: 'This week, before it is lost',
+      },
+      {
+        paper: '#F6D44B',
+        label: 'Clear now',
+        item: c?.itemName ?? 'Brown Bread',
+        figure: c ? rupees(c.offerPrice) : '₹0',
+        note: c ? `was ${rupees(c.mrp)} · ${c.unitsLeft} left` : '',
+      },
+    ];
     const start = () =>
-      import('./handbills').then(({ mountHandbills }) => {
+      import('./handbills').then(async ({ mountHandbills }) => {
         if (cancelled || !stage.current) return;
-        scene = mountHandbills(stage.current, still);
-        if (scene) stage.current.dataset.live = 'true';
+        const mounted = await mountHandbills(stage.current, still, bills);
+        if (cancelled) {
+          mounted?.dispose();
+          return;
+        }
+        scene = mounted;
+        if (scene && stage.current) stage.current.dataset.live = 'true';
         trigger = ScrollTrigger.create({
           trigger: '.s-hero',
           start: 'top top',
@@ -212,7 +259,7 @@ export default function StoryPage() {
       trigger?.kill();
       scene?.dispose();
     };
-  }, []);
+  }, [demo]);
 
   // Scroll story: Lenis smooth scroll driving GSAP ScrollTrigger timelines.
   useEffect(() => {

@@ -1,12 +1,8 @@
 import {
-  AmbientLight,
   CanvasTexture,
-  Color,
-  DirectionalLight,
   Group,
-  InstancedMesh,
-  MeshLambertMaterial,
-  Object3D,
+  Mesh,
+  MeshBasicMaterial,
   PerspectiveCamera,
   PlaneGeometry,
   Scene,
@@ -14,137 +10,180 @@ import {
   WebGLRenderer,
 } from 'three';
 
-/** The six paper stocks from DESIGN.md, one per triage lane. */
-const STOCKS = ['#F6D44B', '#A7DDBF', '#F4AFC0', '#B3CFEA', '#E2D3AE', '#FFFFFF'];
-const COUNT = 40;
+/** One printed handbill: a paper stock, a label, the item and its big number. */
+export interface Bill {
+  paper: string;
+  label: string;
+  item: string;
+  figure: string;
+  note: string;
+}
 
-/** A printed handbill face drawn in code: headline bars, a price block, small print. */
-function printTexture(): CanvasTexture {
+const INK = '#16203A';
+const STAMP = '#C8321E';
+const FONT = "'Anek Latin Variable', system-ui, sans-serif";
+
+/** Fits text to a width by stepping the size down. */
+function fit(g: CanvasRenderingContext2D, text: string, weight: number, size: number, max: number) {
+  let s = size;
+  do {
+    g.font = `${weight} ${s}px ${FONT}`;
+    s -= 2;
+  } while (g.measureText(text).width > max && s > 12);
+}
+
+/** Draws a readable handbill on a canvas, the way the app prints one. */
+function printBill(b: Bill, seed: number): CanvasTexture {
+  const W = 512;
+  const H = 704;
   const c = document.createElement('canvas');
-  c.width = 256;
-  c.height = 340;
+  c.width = W;
+  c.height = H;
   const g = c.getContext('2d')!;
+  g.fillStyle = b.paper;
+  g.fillRect(0, 0, W, H);
+  // A faint paper grain so it reads as stock, not a flat colour.
+  for (let i = 0; i < 900; i++) {
+    const x = (Math.sin(i * 12.9898 + seed) * 43758.5453) % 1;
+    const y = (Math.sin(i * 78.233 + seed) * 12543.123) % 1;
+    g.fillStyle = `rgba(22,32,58,${0.025 + (i % 3) * 0.01})`;
+    g.fillRect(Math.abs(x) * W, Math.abs(y) * H, 2, 2);
+  }
+  g.strokeStyle = INK;
+  g.lineWidth = 3;
+  g.strokeRect(18, 18, W - 36, H - 36);
+
+  // Label band
+  g.fillStyle = INK;
+  g.fillRect(18, 18, W - 36, 72);
+  g.fillStyle = b.paper;
+  fit(g, b.label.toUpperCase(), 800, 44, W - 80);
+  g.textBaseline = 'middle';
+  g.fillText(b.label.toUpperCase(), 40, 56);
+
+  // Item
+  g.fillStyle = INK;
+  g.textBaseline = 'alphabetic';
+  fit(g, b.item, 700, 54, W - 80);
+  g.fillText(b.item, 40, 170);
+
+  // The big number
+  g.fillStyle = STAMP;
+  fit(g, b.figure, 800, 190, W - 80);
+  g.fillText(b.figure, 36, 390);
+
+  g.fillStyle = INK;
+  fit(g, b.note, 500, 34, W - 80);
+  g.fillText(b.note, 40, 450);
+
+  // Rule and a QR-like block, as on the shelf poster
+  g.fillRect(40, 500, W - 80, 3);
+  let s = seed + 7;
+  const rand = () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
+  const cell = 12;
+  const qx = W - 40 - cell * 11;
+  const qy = 528;
   g.fillStyle = '#ffffff';
-  g.fillRect(0, 0, 256, 340);
-  g.fillStyle = '#16203A';
-  g.fillRect(24, 28, 208, 26);
-  g.fillRect(24, 62, 150, 14);
-  g.fillRect(24, 110, 208, 96);
-  g.fillStyle = '#ffffff';
-  g.fillRect(40, 130, 120, 56);
-  g.fillStyle = '#16203A';
-  for (let y = 228; y < 300; y += 14) g.fillRect(24, y, 120 + ((y * 37) % 80), 6);
-  g.fillRect(186, 250, 46, 46);
+  g.fillRect(qx - 8, qy - 8, cell * 11 + 16, cell * 11 + 16);
+  g.fillStyle = INK;
+  for (let r = 0; r < 11; r++)
+    for (let q = 0; q < 11; q++) {
+      const corner = (r < 3 && q < 3) || (r < 3 && q > 7) || (r > 7 && q < 3);
+      if (corner || rand() > 0.55) g.fillRect(qx + q * cell, qy + r * cell, cell, cell);
+    }
+  g.font = `600 26px ${FONT}`;
+  g.fillText('Scan to keep', 40, 580);
+  g.fillText('one aside', 40, 614);
+  g.font = `800 28px ${FONT}`;
+  g.fillText('CounterMate', 40, 664);
+
   const tex = new CanvasTexture(c);
   tex.colorSpace = SRGBColorSpace;
+  tex.anisotropy = 4;
   return tex;
 }
 
-/** A sheet of paper with a gentle curl along its width. */
-function curledSheet(): PlaneGeometry {
-  const geo = new PlaneGeometry(1.5, 2, 12, 8);
+/** A sheet of paper with a slight curl, so the light catches it. */
+function sheet(): PlaneGeometry {
+  const geo = new PlaneGeometry(1.6, 2.2, 10, 6);
   const pos = geo.attributes.position!;
   for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i) / 0.75;
-    pos.setZ(i, 0.14 * x * x);
+    const x = pos.getX(i) / 0.8;
+    pos.setZ(i, 0.06 * x * x);
   }
-  geo.computeVertexNormals();
   return geo;
 }
 
-/** Small deterministic generator so the stack looks the same every visit. */
-function seeded(seed: number) {
-  let s = seed;
-  return () => {
-    s = (s * 16807) % 2147483647;
-    return (s - 1) / 2147483646;
-  };
-}
-
-interface Pose {
-  x: number;
-  y: number;
-  z: number;
-  rz: number;
-}
-
 export interface HandbillScene {
-  /** 0 = neat pile, 1 = fanned out across the hero. */
+  /** 0 = gathered fan, 1 = spread wide as the visitor scrolls on. */
   setProgress: (p: number) => void;
   dispose: () => void;
 }
 
 /**
- * The hero's stack of sale handbills. Returns null when WebGL is unavailable,
- * so the static CSS stack behind it stays visible.
+ * The hero: a hand of five printed handbills, fanned like a shopkeeper holding
+ * today's offers. Returns null when WebGL is unavailable, so the static CSS
+ * fan behind it stays visible.
  */
-export function mountHandbills(host: HTMLElement, still: boolean): HandbillScene | null {
+export async function mountHandbills(
+  host: HTMLElement,
+  still: boolean,
+  bills: Bill[],
+): Promise<HandbillScene | null> {
   let renderer: WebGLRenderer;
   try {
     renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
   } catch {
     return null;
   }
+  // Draw with the real typeface, not a fallback.
+  await Promise.all([
+    document.fonts?.load(`800 60px ${FONT}`),
+    document.fonts?.load(`600 30px ${FONT}`),
+  ]).catch(() => undefined);
+
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
   host.appendChild(renderer.domElement);
   renderer.domElement.setAttribute('aria-hidden', 'true');
 
   const scene = new Scene();
-  const camera = new PerspectiveCamera(35, 1, 0.1, 50);
-  camera.position.set(0, 0, 9);
-  scene.add(new AmbientLight(0xffffff, 1.9));
-  const sun = new DirectionalLight(0xffffff, 1.4);
-  sun.position.set(-3, 4, 6);
-  scene.add(sun);
+  const camera = new PerspectiveCamera(32, 1, 0.1, 50);
+  camera.position.set(0, 0, 8.4);
 
-  const texture = printTexture();
-  const geometry = curledSheet();
-  const material = new MeshLambertMaterial({ map: texture });
-  const mesh = new InstancedMesh(geometry, material, COUNT);
+  const geometry = sheet();
+  const shadowGeo = new PlaneGeometry(1.6, 2.2);
+  const shadowMat = new MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.28 });
   const group = new Group();
-  group.add(mesh);
   scene.add(group);
 
-  const rand = seeded(7);
-  const pile: Pose[] = [];
-  const fan: Pose[] = [];
-  for (let i = 0; i < COUNT; i++) {
-    mesh.setColorAt(i, new Color(STOCKS[i % STOCKS.length]));
-    pile.push({
-      x: (rand() - 0.5) * 0.5,
-      y: (rand() - 0.5) * 0.4,
-      z: i * 0.02,
-      rz: (rand() - 0.5) * 0.5,
-    });
-    const a = (i / COUNT) * Math.PI * 2;
-    const r = 1.6 + rand() * 2.4;
-    fan.push({
-      x: Math.cos(a) * r * 1.3,
-      y: Math.sin(a) * r * 0.8,
-      z: -rand() * 3,
-      rz: (rand() - 0.5) * 1.6,
-    });
-  }
-  mesh.instanceColor!.needsUpdate = true;
+  const cards = bills.map((b, i) => {
+    const texture = printBill(b, i * 31 + 3);
+    const material = new MeshBasicMaterial({ map: texture });
+    const card = new Group();
+    const face = new Mesh(geometry, material);
+    const shadow = new Mesh(shadowGeo, shadowMat);
+    shadow.position.set(0.07, -0.09, -0.04);
+    card.add(shadow, face);
+    group.add(card);
+    return { card, texture, material };
+  });
 
-  const dummy = new Object3D();
   let progress = 0;
   let tiltX = 0;
   let tiltY = 0;
   let targetX = 0;
   let targetY = 0;
+  const n = cards.length;
 
-  const place = () => {
-    const p = progress * progress * (3 - 2 * progress);
-    for (let i = 0; i < COUNT; i++) {
-      const a = pile[i]!;
-      const b = fan[i]!;
-      dummy.position.set(a.x + (b.x - a.x) * p, a.y + (b.y - a.y) * p, a.z + (b.z - a.z) * p);
-      dummy.rotation.set(0.1 * p, 0, a.rz + (b.rz - a.rz) * p);
-      dummy.updateMatrix();
-      mesh.setMatrixAt(i, dummy.matrix);
-    }
-    mesh.instanceMatrix.needsUpdate = true;
+  const place = (t: number) => {
+    const spread = 0.22 + progress * 0.1;
+    cards.forEach(({ card }, i) => {
+      const k = i - (n - 1) / 2;
+      const a = k * spread;
+      const bob = still ? 0 : Math.sin(t * 0.9 + i * 1.3) * 0.035;
+      card.position.set(Math.sin(a) * 3.1, Math.cos(a) * 3.1 - 3.25 + bob, i * 0.06);
+      card.rotation.set(0, 0, -a);
+    });
   };
 
   const resize = () => {
@@ -152,20 +191,24 @@ export function mountHandbills(host: HTMLElement, still: boolean): HandbillScene
     const h = host.clientHeight || 1;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
+    // Keep the whole fan in view on narrow screens.
+    camera.position.z = w / h < 0.9 ? 10.5 : 8.4;
+    group.position.x = w / h < 0.9 ? 0 : 0.5;
     camera.updateProjectionMatrix();
   };
 
-  const render = () => {
-    tiltX += (targetX - tiltX) * 0.06;
-    tiltY += (targetY - tiltY) * 0.06;
-    group.rotation.set(-0.35 + tiltY * 0.25, 0.25 + tiltX * 0.35, 0);
+  const render = (t: number) => {
+    tiltX += (targetX - tiltX) * 0.05;
+    tiltY += (targetY - tiltY) * 0.05;
+    group.rotation.set(-0.12 + tiltY * 0.18, -0.18 + tiltX * 0.3, 0);
+    place(t);
     renderer.render(scene, camera);
   };
 
   let raf = 0;
   let visible = true;
-  const loop = () => {
-    render();
+  const loop = (now: number) => {
+    render(now / 1000);
     raf = visible ? requestAnimationFrame(loop) : 0;
   };
 
@@ -174,20 +217,18 @@ export function mountHandbills(host: HTMLElement, still: boolean): HandbillScene
     targetY = (e.clientY / innerHeight) * 2 - 1;
   };
 
-  // Pause the render loop whenever the hero is off screen.
+  // Pause whenever the hero is off screen.
   const io = new IntersectionObserver(([entry]) => {
     visible = !!entry?.isIntersecting;
     if (visible && !raf && !still) raf = requestAnimationFrame(loop);
   });
-
   const ro = new ResizeObserver(() => {
     resize();
-    if (still) render();
+    if (still) render(0);
   });
 
   resize();
-  place();
-  render();
+  render(0);
   ro.observe(host);
   if (!still) {
     io.observe(host);
@@ -197,8 +238,7 @@ export function mountHandbills(host: HTMLElement, still: boolean): HandbillScene
   return {
     setProgress(p) {
       progress = Math.min(1, Math.max(0, p));
-      place();
-      if (still) render();
+      if (still) render(0);
     },
     dispose() {
       cancelAnimationFrame(raf);
@@ -206,8 +246,12 @@ export function mountHandbills(host: HTMLElement, still: boolean): HandbillScene
       ro.disconnect();
       removeEventListener('pointermove', onPointer);
       geometry.dispose();
-      material.dispose();
-      texture.dispose();
+      shadowGeo.dispose();
+      shadowMat.dispose();
+      cards.forEach(({ texture, material }) => {
+        texture.dispose();
+        material.dispose();
+      });
       renderer.forceContextLoss();
       renderer.dispose();
       renderer.domElement.remove();
