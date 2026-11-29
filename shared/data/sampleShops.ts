@@ -1,5 +1,5 @@
-import { addDays, todayIso } from '../core/dates';
-import type { Category, Item, Shop } from '../core/schema';
+import { addDays, todayIso } from '../core/dates.js';
+import type { Category, Item, Shop } from '../core/schema.js';
 
 /**
  * Demo shops. Dates are stored as offsets from today so the demo always shows

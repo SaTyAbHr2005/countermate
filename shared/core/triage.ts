@@ -1,5 +1,5 @@
-import { daysBetween } from './dates';
-import type { Category, Item } from './schema';
+import { daysBetween } from './dates.js';
+import type { Category, Item } from './schema.js';
 
 export type Lane = 'expired' | 'return' | 'clear' | 'reorder' | 'dead' | 'overstock' | 'healthy';
 

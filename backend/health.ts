@@ -1,5 +1,5 @@
 import type { Db } from 'mongodb';
-import { json } from './http';
+import { json } from './http.js';
 
 export type DbStatus = 'ok' | 'not_configured' | 'unreachable';
 

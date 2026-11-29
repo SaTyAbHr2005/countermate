@@ -1,6 +1,6 @@
 import { ObjectId, type Db } from 'mongodb';
-import type { Item, Shop } from '../shared/core/schema';
-import { COLLECTIONS } from './db';
+import type { Item, Shop } from '../shared/core/schema.js';
+import { COLLECTIONS } from './db.js';
 
 /**
  * Data access for one shop at a time. Every query filters on shopId, so one

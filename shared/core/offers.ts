@@ -1,6 +1,6 @@
-import { bundleOffer, clearanceOffer, findBundlePartner } from './pricing';
-import type { PromoOffer } from './promo';
-import type { TriageResult } from './triage';
+import { bundleOffer, clearanceOffer, findBundlePartner } from './pricing.js';
+import type { PromoOffer } from './promo.js';
+import type { TriageResult } from './triage.js';
 
 /**
  * Turns triage results into the offers worth promoting: a clearance price for

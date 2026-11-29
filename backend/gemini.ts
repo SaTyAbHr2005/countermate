@@ -2,7 +2,7 @@
  * Minimal Gemini client over plain fetch (no SDK), so the API key stays on the
  * server and the dependency list stays short.
  */
-import { LlmError, networkError, parseJsonText } from './llm';
+import { LlmError, networkError, parseJsonText } from './llm.js';
 
 export interface GeminiRequest {
   apiKey: string;

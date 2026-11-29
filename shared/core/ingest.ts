@@ -1,7 +1,7 @@
 import Papa from 'papaparse';
-import { parseDate } from './dates';
-import { parseAmount, parseQuantity } from './numbers';
-import { ItemSchema, type Category, type Item } from './schema';
+import { parseDate } from './dates.js';
+import { parseAmount, parseQuantity } from './numbers.js';
+import { ItemSchema, type Category, type Item } from './schema.js';
 
 export const MAX_BYTES = 1_000_000;
 export const MAX_ROWS = 2_000;

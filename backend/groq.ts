@@ -2,7 +2,7 @@
  * Backup copywriter on Groq's free tier, used when Gemini fails or is rate
  * limited. Groq speaks the OpenAI chat API, so this is plain fetch too.
  */
-import { LlmError, networkError, parseJsonText } from './llm';
+import { LlmError, networkError, parseJsonText } from './llm.js';
 
 export interface GroqRequest {
   apiKey: string;

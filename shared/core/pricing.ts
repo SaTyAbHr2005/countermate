@@ -1,5 +1,5 @@
-import type { Item } from './schema';
-import type { Lane, TriageResult } from './triage';
+import type { Item } from './schema.js';
+import type { Lane, TriageResult } from './triage.js';
 
 export interface Offer {
   offerPrice: number;

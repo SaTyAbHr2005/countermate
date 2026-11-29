@@ -5,13 +5,13 @@ import {
   templateResponse,
   type PromoRequest,
   type PromoResponse,
-} from '../shared/core/promo';
-import type { Lang } from '../shared/core/schema';
-import { generateJson } from './gemini';
-import { generateJsonGroq } from './groq';
-import { isJson, json, readJson } from './http';
-import { LlmError } from './llm';
-import { clientKey, createRateLimiter, type RateLimiter } from './rateLimit';
+} from '../shared/core/promo.js';
+import type { Lang } from '../shared/core/schema.js';
+import { generateJson } from './gemini.js';
+import { generateJsonGroq } from './groq.js';
+import { isJson, json, readJson } from './http.js';
+import { LlmError } from './llm.js';
+import { clientKey, createRateLimiter, type RateLimiter } from './rateLimit.js';
 
 export const MAX_BODY_BYTES = 32 * 1024;
 

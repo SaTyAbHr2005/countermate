@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { LangSchema } from './schema';
-import { bundleMessage, clearanceMessage } from './templates';
+import { LangSchema } from './schema.js';
+import { bundleMessage, clearanceMessage } from './templates.js';
 
 /**
  * The contract between the browser and /api/promo. Prices are computed in the

@@ -1,5 +1,5 @@
-import { daysBetween } from './dates';
-import type { Item } from './schema';
+import { daysBetween } from './dates.js';
+import type { Item } from './schema.js';
 
 /**
  * Decision support from a shop's own history: real sales speed from daily

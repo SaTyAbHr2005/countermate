@@ -1,5 +1,5 @@
-import { handlePromotions } from '../backend/accounts';
-import { productionAccountDeps } from '../backend/accountDeps';
+import { handlePromotions } from '../backend/accounts.js';
+import { productionAccountDeps } from '../backend/accountDeps.js';
 
 const handle = (request: Request) => handlePromotions(request, productionAccountDeps());
 

@@ -1,17 +1,17 @@
 import type { Db } from 'mongodb';
 import { z } from 'zod';
-import { addDays, todayIso } from '../shared/core/dates';
-import { ItemSchema, ShopSchema } from '../shared/core/schema';
+import { addDays, todayIso } from '../shared/core/dates.js';
+import { ItemSchema, ShopSchema } from '../shared/core/schema.js';
 import {
   clearedCookie,
   createSession,
   readSession,
   sessionCookie,
   verifyGoogleCredential,
-} from './auth';
-import { ConfigError } from './db';
-import { json, readJson, sameOrigin } from './http';
-import { clientKey, type RateLimiter } from './rateLimit';
+} from './auth.js';
+import { ConfigError } from './db.js';
+import { json, readJson, sameOrigin } from './http.js';
+import { clientKey, type RateLimiter } from './rateLimit.js';
 import {
   addPromotion,
   countPromotionsSince,
@@ -23,7 +23,7 @@ import {
   recordSold,
   saveShop,
   saveSnapshot,
-} from './store';
+} from './store.js';
 
 export interface AccountDeps {
   getDb: () => Promise<Db>;

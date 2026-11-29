@@ -1,5 +1,5 @@
-import { handleAuth } from '../backend/accounts';
-import { productionAccountDeps } from '../backend/accountDeps';
+import { handleAuth } from '../backend/accounts.js';
+import { productionAccountDeps } from '../backend/accountDeps.js';
 
 const handle = (request: Request) => handleAuth(request, productionAccountDeps());
 

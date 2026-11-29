@@ -1,6 +1,6 @@
-import { addDays, todayIso } from '../core/dates';
-import type { PromotionOutcome, Snapshot } from '../core/history';
-import { loadSampleShop, type SampleShopId } from './sampleShops';
+import { addDays, todayIso } from '../core/dates.js';
+import type { PromotionOutcome, Snapshot } from '../core/history.js';
+import { loadSampleShop, type SampleShopId } from './sampleShops.js';
 
 /**
  * A believable 30 days of history for the demo shops, so trends and

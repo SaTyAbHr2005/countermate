@@ -1,6 +1,6 @@
-import type { AccountDeps } from './accounts';
-import { getDb } from './db';
-import { createRateLimiter } from './rateLimit';
+import type { AccountDeps } from './accounts.js';
+import { getDb } from './db.js';
+import { createRateLimiter } from './rateLimit.js';
 
 /** Shared by every request one function instance serves: 60 per minute per address. */
 const limiter = createRateLimiter(60, 60_000);

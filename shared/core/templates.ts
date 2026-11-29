@@ -1,4 +1,4 @@
-import type { Lang } from './schema';
+import type { Lang } from './schema.js';
 
 /**
  * Built-in message copy. These run when the AI copywriter is unavailable, so
