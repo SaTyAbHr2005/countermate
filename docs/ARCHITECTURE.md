@@ -137,14 +137,14 @@ Money at risk per item = units that will not sell in time × cost price. The boa
 | Endpoint | Input | Output |
 |---|---|---|
 | `POST /api/promo` | Up to 50 items with computed offer prices, language, tone | Message text per item or bundle, poster headline |
-| `POST /api/extract` | One image (register or bill) or a voice transcript | Candidate item rows for the owner to confirm |
+| `POST /api/assistant` | A question (max 500 characters) and the shop's computed triage, history and offers | A checked answer and the item names it used |
 | `GET /api/health` | none | Status and whether the model is configured |
 | `GET /api/auth` | Session cookie | Signed-in shop, or the public Google client id |
-| `POST /api/auth` | Google ID token | Session cookie; creates the shop on first sign-in |
+| `POST /api/auth` | Google ID token and its nonce | Session cookie; creates the shop on first sign-in |
 | `DELETE /api/auth` | none | Clears the session cookie |
 | `GET` / `PUT /api/shop` | Shop profile | The signed-in shop's profile |
 | `GET /api/snapshots?days=N` | Up to 90 days | Daily stock snapshots, oldest first |
-| `POST /api/snapshots` | Date and up to 2,000 items | Saves one snapshot per shop per day |
+| `POST /api/snapshots` | Today's date (one day either side) and up to 2,000 items | Saves one snapshot per shop per day |
 | `GET` / `POST` / `PATCH /api/promotions` | Promotion sent, or units sold | Promotion log with results |
 
 ## Data model in MongoDB
@@ -192,11 +192,13 @@ Request flow for `/api/promo`: size check, zod parse, rate limit, Gemini call wi
 ## Security
 
 - `GEMINI_API_KEY`, `MONGODB_URI` and `SESSION_SECRET` exist only in Vercel environment variables (and a git-ignored local `.env`).
-- Sign-in: Google ID tokens are verified for signature (RS256 against Google's keys), issuer, audience and expiry. Sessions are HS256 JWTs with a 7-day lifetime in an `HttpOnly; Secure; SameSite=Lax` cookie, signed with a secret of at least 32 characters.
+- Sign-in uses Google's redirect flow (no embedded frame or popup, so it works with third-party cookies blocked). The browser checks a random `state` on return, and the server checks the token's `nonce` against the one the browser created, so a stolen token cannot be replayed. Google ID tokens are verified for signature (RS256 against Google's keys), issuer, audience and expiry. Sessions are HS256 JWTs with a 7-day lifetime in an `HttpOnly; Secure; SameSite=Lax` cookie, signed with a secret of at least 32 characters.
 - Every request that changes data must carry an `Origin` matching the site, which together with `SameSite=Lax` blocks CSRF.
 - Shop isolation: the shop id comes only from the session, and every MongoDB filter includes it, so one shop cannot read or change another's records even with a guessed id.
 - Limits: 90 days per history request, 2,000 items per snapshot, 1 MB per snapshot body, 200 logged promotions per shop per day, 60 account requests per minute per address.
 - Storage errors return a generic 503 with a request id; the connection string never appears in responses or logs.
+- The assistant refuses off-topic, medical and rule-changing questions before any model call, sends the model only the shop's computed numbers, and rejects any answer containing a number, rupee amount, link or contact the app did not supply; it then answers from the triage rules instead.
+- Signing out clears the shop data on the device, demo shops are never synced to an account, and autosave only sends changes made in the session.
 - Every API body is validated with zod: types, lengths, at most 50 items and 32 KB, allowed language codes only.
 - Rate limit of 10 requests per minute per IP, held in memory per function instance. This is best effort; a shared store would be needed for a hard limit.
 - Gemini calls use an 8-second timeout and JSON output with a response schema, and the reply is validated again with zod.
