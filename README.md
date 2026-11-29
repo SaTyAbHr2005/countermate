@@ -1,6 +1,6 @@
-# ShopSense
+# CounterMate
 
-ShopSense helps independent shops (grocery stores, bakeries, pharmacies, boutiques) act on their stock before it turns into a loss. The owner pastes or uploads the stock list they already keep, and ShopSense sorts every item into a triage board: clear now, reorder, return to distributor, dead stock or healthy. For anything that needs to move, it writes a WhatsApp message and a printable shelf poster with a fair offer price, ready to share with the neighbourhood.
+CounterMate helps independent shops (grocery stores, bakeries, pharmacies, boutiques) act on their stock before it turns into a loss. The owner pastes or uploads the stock list they already keep, and CounterMate sorts every item into a triage board: clear now, reorder, return to distributor, dead stock or healthy. For anything that needs to move, it writes a WhatsApp message and a printable shelf poster with a fair offer price, ready to share with the neighbourhood.
 
 ## Run locally
 

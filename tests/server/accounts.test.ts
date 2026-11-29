@@ -110,7 +110,7 @@ describe('protection', () => {
       expect((await handler(call('/x', 'GET'), deps)).status).toBe(401);
     }
     const forged = await handleShop(
-      call('/api/shop', 'GET', undefined, { cookie: 'ss_session=forged.token.value' }),
+      call('/api/shop', 'GET', undefined, { cookie: 'cm_session=forged.token.value' }),
       deps,
     );
     expect(forged.status).toBe(401);

@@ -1,6 +1,6 @@
-# ShopSense architecture
+# CounterMate architecture
 
-ShopSense turns a shop's daily stock list into a triage board (what to clear, reorder, return or leave alone) and then into promotions the owner can send on WhatsApp or print for the shelf.
+CounterMate turns a shop's daily stock list into a triage board (what to clear, reorder, return or leave alone) and then into promotions the owner can send on WhatsApp or print for the shelf. Shops that sign in keep a daily history, so sales speed, trends and promotion results come from their own records.
 
 ## Problem to feature map
 
@@ -12,13 +12,16 @@ ShopSense turns a shop's daily stock list into a triage board (what to clear, re
 | Stockouts of fast movers | "Reorder" lane with a suggested quantity and a WhatsApp message to the supplier |
 | No time or skill to market excess stock | Generated WhatsApp message, `wa.me` share link and a printable shelf poster |
 
-Out of scope: the paid WhatsApp Business API, scraping quick-commerce prices, user accounts, a database.
+| Decisions made on guesswork | Daily history: real sales speed per item, week-on-week trends, rupees recovered by each promotion |
+
+Out of scope: the paid WhatsApp Business API and scraping quick-commerce prices.
 
 ## Constraints
 
 - Free tools and free hosting tiers only.
-- No login. Shop data stays in the browser, and a sample shop loads with one click.
+- Anyone can try it without an account: a demo shop with 30 days of history loads with one click. Shops that sign in with Google keep their own records.
 - The AI model is optional at runtime. Every feature that uses it has a template fallback.
+- The database is optional for the demo: without it, sign-in is switched off and everything else works.
 
 ## Stack
 
@@ -32,6 +35,8 @@ Out of scope: the paid WhatsApp Business API, scraping quick-commerce prices, us
 | QR codes | qrcode | Poster QR that opens the shop's WhatsApp chat |
 | AI | Gemini API free tier through plain `fetch` | Flash-class models, JSON output mode, image input |
 | API | Vercel serverless functions in `/api` (Node) | Deploys with the frontend; keeps the key on the server |
+| Database | MongoDB Atlas (free M0) with the official driver | A daily snapshot is naturally one document; one cached client per function instance |
+| Sign-in | Google Identity Services, verified on the server with `jose` | No passwords to store; sessions are signed HttpOnly cookies |
 | Tests | Vitest, Testing Library, jsdom, vitest-axe, v8 coverage | Unit, component, accessibility and API tests in one runner |
 | Lint | ESLint (typescript-eslint, jsx-a11y), Prettier | |
 | CI | GitHub Actions: lint, typecheck, test with coverage, build, `npm audit` | |
@@ -47,17 +52,19 @@ Hosting and model notes:
 ## System overview
 
 ```
-Browser (React)                                   Vercel functions
-┌──────────────────────────────────────────┐      ┌───────────────────────────┐
-│ Ingest: CSV paste/upload, sample shops,   │      │ POST /api/promo           │
-│         photo, voice                      │─────▶│ POST /api/extract         │
-│ core/ (pure TS, no React):                │      │ GET  /api/health          │
-│   normalize → triage → pricing → bundles  │      │  zod validation           │
-│   → whatsapp links → fallback templates   │      │  size cap, rate limit     │
-│ UI: board, item drawer, promo studio,     │◀─────│  Gemini fetch + timeout   │
-│     poster, morning brief                 │ JSON │  output schema check      │
-│ Storage: localStorage (in-memory fallback)│      └───────────────────────────┘
-└──────────────────────────────────────────┘
+Browser (React)                                Vercel functions                 External
+┌───────────────────────────────────────┐     ┌──────────────────────────┐
+│ Ingest: CSV paste/upload, demo shops   │     │ /api/promo   ───────────────────▶ Gemini API
+│ core/ (pure TS, no React):             │     │ /api/auth    ───────────────────▶ Google JWKS
+│   normalize → history → triage →       │────▶│ /api/shop                │
+│   pricing → bundles → whatsapp links   │     │ /api/snapshots ─────────────────▶ MongoDB Atlas
+│   → fallback templates                 │◀────│ /api/promotions          │
+│ UI: board, promo studio, poster,       │JSON │ /api/health              │
+│     trends, weekly report              │     │ size cap · rate limit ·  │
+│ Demo shop: sample stock + 30-day       │     │ origin check · zod ·     │
+│     history, no network needed         │     │ session cookie · per-shop│
+└───────────────────────────────────────┘     │ query scoping            │
+                                               └──────────────────────────┘
 ```
 
 Triage and pricing run in the browser as pure functions. The model writes words and never decides discounts, quantities or prices. The API sends Gemini the numbers the code already calculated, asks for copy around them, and rejects any reply whose prices differ.
@@ -122,6 +129,29 @@ Money at risk per item = units that will not sell in time × cost price. The boa
 | `POST /api/promo` | Up to 50 items with computed offer prices, language, tone | Message text per item or bundle, poster headline |
 | `POST /api/extract` | One image (register or bill) or a voice transcript | Candidate item rows for the owner to confirm |
 | `GET /api/health` | none | Status and whether the model is configured |
+| `GET /api/auth` | Session cookie | Signed-in shop, or the public Google client id |
+| `POST /api/auth` | Google ID token | Session cookie; creates the shop on first sign-in |
+| `DELETE /api/auth` | none | Clears the session cookie |
+| `GET` / `PUT /api/shop` | Shop profile | The signed-in shop's profile |
+| `GET /api/snapshots?days=N` | Up to 90 days | Daily stock snapshots, oldest first |
+| `POST /api/snapshots` | Date and up to 2,000 items | Saves one snapshot per shop per day |
+| `GET` / `POST` / `PATCH /api/promotions` | Promotion sent, or units sold | Promotion log with results |
+
+## Data model in MongoDB
+
+| Collection | Document | Index |
+|---|---|---|
+| `shops` | `{ _id: shopId, profile, createdAt, updatedAt }` | `_id` |
+| `snapshots` | `{ shopId, date: "yyyy-mm-dd", items: Item[], savedAt }` | unique `{ shopId, date }` |
+| `promotions` | `{ shopId, offerId, kind, itemName, unitPrice, unitsOffered, soldUnits, sentAt }` | `{ shopId, sentAt }` |
+
+The shop id comes from the Google account and is only ever read from the signed session, never from a request body. Every query includes it.
+
+## Decision support from history
+
+- **Sales speed:** a drop in stock between two daily snapshots is that day's sales; a rise means a delivery arrived, so that day is skipped. After three days of history this replaces the sheet's "sold last 7 days" column.
+- **Trends:** the last 7 days of sales against the 7 before, marked up, down or steady at ±15%.
+- **Promotion results:** units sold out of units offered and the rupees they brought in, per promotion and in total.
 
 Request flow for `/api/promo`: size check, zod parse, rate limit, Gemini call with an 8-second timeout and a response schema, zod parse of the reply, price check against the input, then the response. Any failure after validation returns the template version with `source: "template"`.
 
@@ -151,7 +181,12 @@ Request flow for `/api/promo`: size check, zod parse, rate limit, Gemini call wi
 
 ## Security
 
-- `GEMINI_API_KEY` exists only in Vercel environment variables. The repo ships `.env.example`; `.env` is git-ignored.
+- `GEMINI_API_KEY`, `MONGODB_URI` and `SESSION_SECRET` exist only in Vercel environment variables (and a git-ignored local `.env`).
+- Sign-in: Google ID tokens are verified for signature (RS256 against Google's keys), issuer, audience and expiry. Sessions are HS256 JWTs with a 7-day lifetime in an `HttpOnly; Secure; SameSite=Lax` cookie, signed with a secret of at least 32 characters.
+- Every request that changes data must carry an `Origin` matching the site, which together with `SameSite=Lax` blocks CSRF.
+- Shop isolation: the shop id comes only from the session, and every MongoDB filter includes it, so one shop cannot read or change another's records even with a guessed id.
+- Limits: 90 days per history request, 2,000 items per snapshot, 1 MB per snapshot body, 200 logged promotions per shop per day, 60 account requests per minute per address.
+- Storage errors return a generic 503 with a request id; the connection string never appears in responses or logs.
 - Every API body is validated with zod: types, lengths, at most 50 items and 32 KB, allowed language codes only.
 - Rate limit of 10 requests per minute per IP, held in memory per function instance. This is best effort; a shared store would be needed for a hard limit.
 - Gemini calls use an 8-second timeout and JSON output with a response schema, and the reply is validated again with zod.

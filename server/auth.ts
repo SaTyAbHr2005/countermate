@@ -1,6 +1,6 @@
 import { createRemoteJWKSet, jwtVerify, SignJWT, type JWTVerifyGetKey } from 'jose';
 
-export const SESSION_COOKIE = 'ss_session';
+export const SESSION_COOKIE = 'cm_session';
 export const SESSION_TTL_SECONDS = 7 * 24 * 60 * 60;
 const MIN_SECRET_LENGTH = 32;
 

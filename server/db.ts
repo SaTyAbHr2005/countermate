@@ -20,7 +20,7 @@ export async function getDb(): Promise<Db> {
   const uri = process.env.MONGODB_URI;
   if (!uri) throw new ConfigError('MONGODB_URI is not set');
   clientPromise ??= new MongoClient(uri, {
-    appName: 'shopsense',
+    appName: 'countermate',
     maxPoolSize: 5,
     serverSelectionTimeoutMS: 5_000,
   })
@@ -29,7 +29,7 @@ export async function getDb(): Promise<Db> {
       clientPromise = undefined; // let the next request retry
       throw err;
     });
-  const db = (await clientPromise).db(process.env.MONGODB_DB || 'shopsense');
+  const db = (await clientPromise).db(process.env.MONGODB_DB || 'countermate');
   indexesReady ??= ensureIndexes(db).catch((err: unknown) => {
     indexesReady = undefined;
     throw err;

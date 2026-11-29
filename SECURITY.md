@@ -4,11 +4,11 @@
 
 Please report vulnerabilities privately through GitHub: open the repository's Security tab and choose "Report a vulnerability". Do not open a public issue for security problems. Include the steps to reproduce and, if you have one, the `X-Request-Id` header from the affected response.
 
-## How ShopSense handles data
+## How CounterMate handles data
 
 - Stock lists stay in the browser. There is no account system and no database.
 - Only product names, prices and quantities are sent to the server, and only when the owner asks for promotional messages. Phone numbers and shop contact details never leave the browser.
-- The Gemini API key exists only as a server environment variable. It is sent to Google in a request header and never appears in URLs, logs or responses.
+- The Gemini API key, the database connection string and the session secret exist only as server environment variables. It is sent to Google in a request header and never appears in URLs, logs or responses.
 - Server logs record the failure type and a request id, never request contents.
 
 ## Safeguards in the code

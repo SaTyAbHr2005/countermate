@@ -18,7 +18,7 @@ const API_ROUTES: Record<string, string> = {
  */
 function localApi(): Plugin {
   return {
-    name: 'shopsense-local-api',
+    name: 'countermate-local-api',
     apply: 'serve',
     configureServer(server) {
       server.middlewares.use(async (req, res, next) => {
