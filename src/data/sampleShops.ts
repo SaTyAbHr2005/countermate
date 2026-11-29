@@ -253,7 +253,7 @@ const SAMPLES: Record<SampleShopId, SampleShop> = {
         unit: 'strip',
         cost: 62,
         sell: 85,
-        sold7: 4,
+        sold7: 1,
         expiresIn: 60,
       },
       {
