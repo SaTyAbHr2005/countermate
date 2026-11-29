@@ -9,7 +9,7 @@ import {
   SAMPLE_SHOP_IDS,
   type SampleShopId,
 } from '../../../../shared/data/sampleShops';
-import { readPref, writePref } from '../prefs';
+import { readPref, readVisit, writePref, writeVisit } from '../prefs';
 
 const STORE_KEY = 'cm-shop';
 // demo marks a sample shop, so it is never mistaken for the owner's stock or synced.
@@ -34,7 +34,9 @@ function isSample(id: string | null): id is SampleShopId {
 /** The shop profile saved on this device, if any. */
 export function readSavedShop(): Shop | null {
   try {
-    const parsed = Saved.safeParse(JSON.parse(readPref(STORE_KEY) ?? 'null'));
+    const parsed = Saved.safeParse(
+      JSON.parse(readPref(STORE_KEY) ?? readVisit(STORE_KEY) ?? 'null'),
+    );
     return parsed.success && !parsed.data.demo ? parsed.data.shop : null;
   } catch {
     return null;
@@ -45,7 +47,7 @@ export function readSavedShop(): Shop | null {
 function initialState(): ShopState | null {
   const demo = new URLSearchParams(location.search).get('demo');
   if (isSample(demo)) return { ...loadSampleShop(demo), demo };
-  const raw = readPref(STORE_KEY);
+  const raw = readPref(STORE_KEY) ?? readVisit(STORE_KEY);
   if (!raw) return null;
   try {
     const parsed = Saved.safeParse(JSON.parse(raw));
@@ -60,14 +62,30 @@ function initialState(): ShopState | null {
  * follows from it. Everything is computed in the browser, so the board keeps
  * working offline.
  */
-export function useShop() {
+/**
+ * Saves the shop for the right length of time: signed-in shops keep it on the
+ * device (and in their account); guests keep it only until they close the page.
+ */
+export function storeShop(json: string | null, keep: boolean): boolean {
+  if (keep) {
+    writeVisit(STORE_KEY, null);
+    return writePref(STORE_KEY, json);
+  }
+  writePref(STORE_KEY, null);
+  return writeVisit(STORE_KEY, json);
+}
+
+export function useShop(keep = false) {
   const [state, setState] = useState<ShopState | null>(initialState);
   const demoId = state?.demo ?? null;
 
-  const save = useCallback((next: ShopState | null) => {
-    setState(next);
-    writePref(STORE_KEY, next ? JSON.stringify(next) : null);
-  }, []);
+  const save = useCallback(
+    (next: ShopState | null) => {
+      setState(next);
+      storeShop(next ? JSON.stringify(next) : null, keep);
+    },
+    [keep],
+  );
 
   const loadDemo = useCallback(
     (id: SampleShopId) => {

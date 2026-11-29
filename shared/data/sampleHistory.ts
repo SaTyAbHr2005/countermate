@@ -40,13 +40,19 @@ export function sampleHistory(
     // Sales between this day and the next; weekends sell more.
     const saleDay = new Date(`${addDays(date, 1)}T00:00:00Z`).getUTCDay();
     const weekend = saleDay === 0 || saleDay === 6 ? 1.3 : 1;
+    // Festive months (Diwali season) sell more across the board.
+    const month = Number(date.slice(5, 7));
+    const season = month === 10 || month === 11 ? 1.2 : month === 3 ? 1.1 : 1;
     items.forEach((item, i) => {
       const perDay = item.soldLast7Days / 7;
       if (perDay === 0) return;
       const rand = seeded(hash(`${item.id}:${date}`));
       // Sales were slightly lower further back, so recent trends point up.
-      const drift = 1 - back * 0.006;
-      const sold = Math.max(0, Math.round(perDay * weekend * drift * (0.6 + rand() * 0.8)));
+      const drift = 1 - Math.min(back, 400) * 0.0012;
+      const sold = Math.max(
+        0,
+        Math.round(perDay * weekend * season * drift * (0.6 + rand() * 0.8)),
+      );
       let earlier = qty[i]! + sold;
       const shelfLimit = Math.max(item.qty, Math.ceil(perDay * 12)) + 5;
       if (earlier > shelfLimit) earlier = Math.max(0, earlier - Math.ceil(perDay * 9));

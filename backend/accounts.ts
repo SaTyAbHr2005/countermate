@@ -1,6 +1,7 @@
 import type { Db } from 'mongodb';
 import { z } from 'zod';
 import { addDays, todayIso } from '../shared/core/dates.js';
+import { summarizeSales } from '../shared/core/history.js';
 import { ItemSchema, ShopSchema } from '../shared/core/schema.js';
 import {
   clearedCookie,
@@ -161,6 +162,29 @@ export function handleShop(request: Request, deps: AccountDeps): Promise<Respons
     if (!parsed.success) return invalid();
     await saveShop(await db(), shopId!, parsed.data);
     return json(200, { shop: parsed.data });
+  });
+}
+
+/** Longest range the sales summary covers: a year, plus a day for the first day's sales. */
+export const MAX_SUMMARY_DAYS = 366;
+
+/**
+ * GET ?days=N (1 to 366): sales, turnover and stock value per day and month,
+ * plus the top items, computed on the server so a year stays a few KB.
+ */
+export function handleSummary(request: Request, deps: AccountDeps): Promise<Response> {
+  return guarded(request, deps, true, async ({ shopId, db }) => {
+    if (request.method !== 'GET') return json(405, { error: 'Use GET.' });
+    const today = (deps.today ?? todayIso)();
+    const raw = Number(new URL(request.url).searchParams.get('days'));
+    const days = Number.isInteger(raw) && raw >= 1 && raw <= MAX_SUMMARY_DAYS ? raw : 30;
+    const since = addDays(today, -days + 1);
+    // One extra day back, so the first day in range has a day to compare with.
+    const snapshots = await listSnapshots(await db(), shopId!, addDays(since, -1), {
+      limit: days + 1,
+      slim: true,
+    });
+    return json(200, { days, summary: summarizeSales(snapshots, since) });
   });
 }
 

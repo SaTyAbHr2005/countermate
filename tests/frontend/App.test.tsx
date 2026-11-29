@@ -7,6 +7,7 @@ import { routeFor } from '../../frontend/src/ui/router';
 function at(path: string) {
   history.replaceState(null, '', path);
   localStorage.clear();
+  sessionStorage.clear();
 }
 
 describe('routes', () => {

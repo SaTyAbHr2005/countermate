@@ -78,12 +78,26 @@ export async function saveSnapshot(db: Db, shopId: string, snapshot: Snapshot): 
     );
 }
 
-export async function listSnapshots(db: Db, shopId: string, since: string): Promise<Snapshot[]> {
+/**
+ * Snapshots from `since` on, oldest first. `slim` reads only the fields the
+ * sales summary needs, so a year of history stays a small read.
+ */
+export async function listSnapshots(
+  db: Db,
+  shopId: string,
+  since: string,
+  { limit = 100, slim = false }: { limit?: number; slim?: boolean } = {},
+): Promise<Snapshot[]> {
   const docs = await db
     .collection(COLLECTIONS.snapshots)
-    .find({ shopId, date: { $gte: since } })
+    .find(
+      { shopId, date: { $gte: since } },
+      slim
+        ? { projection: { date: 1, 'items.name': 1, 'items.qty': 1, 'items.sellPrice': 1 } }
+        : {},
+    )
     .sort({ date: 1 })
-    .limit(100)
+    .limit(limit)
     .toArray();
   return docs.map((d) => ({ date: String(d.date), items: d.items as Item[] }));
 }

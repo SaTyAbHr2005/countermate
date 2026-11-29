@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { PromotionOutcome, Snapshot } from '../../../../shared/core/history';
 import type { Shop } from '../../../../shared/core/schema';
+import { todayIso } from '../../../../shared/core/dates';
 import { sampleHistory } from '../../../../shared/data/sampleHistory';
 import type { SampleShopId } from '../../../../shared/data/sampleShops';
 import {
@@ -72,7 +73,7 @@ export interface HistoryData {
 export function useHistory(demoId: SampleShopId | null, signedIn: boolean, version: number) {
   const demo = useMemo<HistoryData | null>(() => {
     if (!demoId) return null;
-    const h = sampleHistory(demoId);
+    const h = sampleHistory(demoId, todayIso(), 366);
     return { snapshots: h.snapshots, promotions: h.promotions, own: false };
   }, [demoId]);
   const [fetched, setFetched] = useState<HistoryData | null>(null);

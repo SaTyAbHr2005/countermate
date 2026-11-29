@@ -1,4 +1,5 @@
 import {
+  summarizeSales,
   applyHistory,
   dailySales,
   salesTrend,
@@ -133,5 +134,38 @@ describe('sample history', () => {
     expect(lanes).toContain('reorder');
     expect(lanes).toContain('dead');
     expect(lanes).toContain('clear');
+  });
+});
+
+describe('summarizeSales', () => {
+  const days = [
+    snap('2026-10-30', { tea: 10, rice: 20 }),
+    snap('2026-10-31', { tea: 7, rice: 18 }),
+    // Rice delivery: stock went up, so it is not a sale.
+    snap('2026-11-01', { tea: 5, rice: 30 }),
+  ];
+
+  it('turns drops in stock into units and rupees per day and month', () => {
+    const s = summarizeSales(days);
+    expect(s.days).toEqual([
+      { date: '2026-10-31', units: 5, turnover: 50, stockValue: 250 },
+      { date: '2026-11-01', units: 2, turnover: 20, stockValue: 350 },
+    ]);
+    expect(s.months).toEqual([
+      { month: '2026-10', units: 5, turnover: 50 },
+      { month: '2026-11', units: 2, turnover: 20 },
+    ]);
+    expect(s.turnover).toBe(70);
+    expect(s.top[0]).toEqual({ name: 'tea', units: 5, turnover: 50 });
+  });
+
+  it('only counts days from the start of the range', () => {
+    expect(summarizeSales(days, '2026-11-01').days.map((d) => d.date)).toEqual(['2026-11-01']);
+  });
+
+  it('gives the demo shop a full year with sales in every month', () => {
+    const year = summarizeSales(sampleHistory('kirana', '2026-11-29', 366).snapshots);
+    expect(year.months).toHaveLength(13);
+    expect(year.months.every((m) => m.turnover > 0)).toBe(true);
   });
 });

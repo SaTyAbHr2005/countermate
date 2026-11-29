@@ -5,6 +5,7 @@ import {
   handlePromotions,
   handleShop,
   handleSnapshots,
+  handleSummary,
   MAX_PROMOTIONS_PER_DAY,
   MAX_QUERY_DAYS,
   type AccountDeps,
@@ -348,5 +349,36 @@ describe('redirect sign-in nonce', () => {
     expect((await login(deps, { credential: 'x'.repeat(40), nonce: 'b'.repeat(32) })).status).toBe(
       401,
     );
+  });
+});
+
+describe('GET /api/summary', () => {
+  it('needs a signed-in shop', async () => {
+    const { deps } = setup();
+    expect((await handleSummary(call('/api/summary?days=30', 'GET'), deps)).status).toBe(401);
+  });
+
+  it('returns turnover for the shop and caps the range at a year', async () => {
+    const { deps } = setup();
+    const { cookie } = await signIn(deps);
+    const { items } = loadSampleShop('bakery', '2026-11-29');
+    for (const [date, cut] of [
+      ['2026-11-28', 0],
+      ['2026-11-29', 1],
+    ] as const) {
+      const shrunk = items.map((i) => ({ ...i, qty: Math.max(0, i.qty - cut) }));
+      await handleSnapshots(
+        call('/api/snapshots', 'POST', { date, items: shrunk }, { cookie }),
+        deps,
+      );
+    }
+    const res = await handleSummary(
+      call('/api/summary?days=9999', 'GET', undefined, { cookie }),
+      deps,
+    );
+    const body = await res.json();
+    expect(body.days).toBe(30);
+    expect(body.summary.days).toHaveLength(1);
+    expect(body.summary.turnover).toBeGreaterThan(0);
   });
 });

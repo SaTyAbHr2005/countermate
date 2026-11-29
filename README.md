@@ -61,11 +61,12 @@ Signed-in shops save one stock snapshot per day. From consecutive days CounterMa
 3. **Offer studio:** pick a language, *Send on WhatsApp* (a `wa.me` link, no Business API needed), and print an A4 shelf poster. Its QR code opens a WhatsApp chat with the shop to keep one aside.
 4. **Reorder:** one tap sends the whole reorder list to the supplier's WhatsApp.
 5. **Dashboard:**
-   - Stock value over 30 days.
-   - Units sold per day.
-   - Money at risk by lane.
-   - Per-item 14-day trends and offer results.
-6. **Sign in with Google** to keep history across days and devices. Everything else works without an account, and the triage runs entirely in the browser, so the board works offline.
+   - Sales turnover in rupees for the last 7 days, this month, the last 3 months or 12 months, with units sold and the daily average.
+   - Daily bars for shorter periods; monthly bars and a month-by-month table for 12 months.
+   - Stock value over time and the top 10 items by turnover.
+   - Money at risk by lane, per-item 14-day trends and offer results.
+   - Demo shops come with a year of sample history, so every view works without uploading anything.
+6. **Guests and signed-in shops.** Without signing in, everything for today works: the board, offers, posters, reorders and the assistant. The guest's own list is kept only until they close the page, and the dashboard shows a sign-in prompt in place of sales history. **Signing in with Google** saves each day's stock to the shop's account, so history, monthly and yearly turnover and offer results build up across days and devices. The triage runs entirely in the browser, so the board works offline.
 
 ```
 Browser (React)                     Vercel functions (/api)          External
@@ -83,7 +84,9 @@ More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Design system: [DESIG
 - When cost price is unknown, a discount never exceeds 25% of the selling price.
 - Starter catalogues list common product names only; the owner enters every price, so nothing claims to be a current rate.
 - Prescription medicine is never promoted, whatever the stock level.
-- Demo history is generated deterministically from the demo stock and is labelled as sample data.
+- Demo history (a year) is generated deterministically from the demo stock, with busier weekends and festive months, and is labelled as sample data.
+- Turnover is estimated as units sold (the drop in stock between days, ignoring deliveries) times the selling price. The app sees stock counts, not individual bills.
+- Long-range sales are added up on the server, which reads only item names, quantities and prices, so a year of history returns a few KB.
 
 ## How each evaluation area is addressed
 

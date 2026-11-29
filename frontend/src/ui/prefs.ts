@@ -21,6 +21,25 @@ export function writePref(key: string, value: string | null): boolean {
   }
 }
 
+/** Storage for one visit only: cleared when the tab or browser closes. */
+export function readVisit(key: string): string | null {
+  try {
+    return sessionStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+export function writeVisit(key: string, value: string | null): boolean {
+  try {
+    if (value === null) sessionStorage.removeItem(key);
+    else sessionStorage.setItem(key, value);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export type Theme = 'light' | 'dark';
 
 export function useTheme(): [Theme, () => void] {

@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { TrendingDown, TrendingUp, Minus } from 'lucide-react';
 import {
+  type SalesSummary,
   dailySales,
   itemKey,
   salesTrend,
@@ -13,7 +14,8 @@ import { rupees } from '../../../../shared/core/templates';
 import type { PromotionRecord } from '../../services/accountClient';
 import type { Lane } from '../../../../shared/core/triage';
 import { useT } from '../i18n';
-import { DailySalesChart, RiskByLane, StockValueChart } from './Charts';
+import { RiskByLane } from './Charts';
+import { SalesOverview } from './SalesOverview';
 
 /** Last 14 days of sales as a small line; the numbers are also given as text. */
 function Sparkline({ days }: { days: DailySale[] }) {
@@ -43,9 +45,20 @@ interface HistoryProps {
   onSold?: (id: string, sold: number) => Promise<void>;
   /** Today's money at risk per lane, from the live board. */
   riskByLane: Partial<Record<Lane, number>>;
+  /** Sales over a chosen period; missing for guests, who get a sign-in prompt instead. */
+  loadSales?: (days: number) => Promise<SalesSummary>;
+  /** Shown to guests in place of the sales overview. */
+  guestPrompt?: ReactNode;
 }
 
-export function History({ snapshots, promotions, onSold, riskByLane }: HistoryProps) {
+export function History({
+  snapshots,
+  promotions,
+  onSold,
+  riskByLane,
+  loadSales,
+  guestPrompt,
+}: HistoryProps) {
   const t = useT();
   const summary = summarizePromotions(promotions);
 
@@ -65,23 +78,24 @@ export function History({ snapshots, promotions, onSold, riskByLane }: HistoryPr
       .slice(0, 15);
   }, [snapshots]);
 
-  const risk = <RiskByLane byLane={riskByLane} title={t.chartRisk} />;
+  const top = (
+    <>
+      {loadSales ? <SalesOverview load={loadSales} /> : guestPrompt}
+      <RiskByLane byLane={riskByLane} title={t.chartRisk} />
+    </>
+  );
   if (snapshots.length < 2) {
     return (
       <>
-        {risk}
-        <p>{t.historyEmpty}</p>
+        {top}
+        {loadSales && <p>{t.historyEmpty}</p>}
       </>
     );
   }
 
   return (
     <>
-      <div className="charts">
-        <StockValueChart snapshots={snapshots} title={t.chartStock} />
-        <DailySalesChart snapshots={snapshots} title={t.chartSold} />
-        {risk}
-      </div>
+      {top}
       <section aria-labelledby="h-offers" className="hist-block">
         <h3 id="h-offers">{t.historyOffers}</h3>
         {summary.sent === 0 ? (

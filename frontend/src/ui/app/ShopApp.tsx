@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ChartLine, ChevronDown, Moon, Plus, Store, Sun, Truck, UserRound } from 'lucide-react';
 import { todayIso } from '../../../../shared/core/dates';
 import type { PromoOffer } from '../../../../shared/core/promo';
@@ -16,6 +16,8 @@ import { Assistant, buildContext } from './Assistant';
 import { History } from './History';
 import { ShopDetails } from './ShopDetails';
 import { useAccount, useHistory } from './useAccount';
+import { addDays } from '../../../../shared/core/dates';
+import { summarizeSales, type SalesSummary } from '../../../../shared/core/history';
 import { Sheet } from './Sheet';
 import { orderLink, Slip, type SheetView } from './Slip';
 import { useShop } from './useShop';
@@ -60,13 +62,13 @@ export function ShopApp({ onLang }: ShopAppProps) {
   const t = useT();
   const lang = useLang();
   const [theme, toggleTheme] = useTheme();
-  const shop = useShop();
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState(false);
   const [viewingHistory, setViewingHistory] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const acct = useAccount();
   const signedIn = acct.status.kind === 'signedIn';
+  const shop = useShop(signedIn);
   const ownShop = signedIn && !shop.demoId;
   const [histVersion, setHistVersion] = useState(0);
   const hist = useHistory(shop.demoId, signedIn, histVersion);
@@ -172,6 +174,27 @@ export function ShopApp({ onLang }: ShopAppProps) {
   };
 
   const d = shop.derived;
+  // Demo shops: computed here from their sample year. Signed-in shops: from the server.
+  const demoSnapshots = shop.demoId ? hist.data?.snapshots : undefined;
+  const loadSales = useCallback(
+    (days: number): Promise<SalesSummary> =>
+      demoSnapshots
+        ? Promise.resolve(summarizeSales(demoSnapshots, addDays(todayIso(), -days + 1)))
+        : account.summary(days),
+    [demoSnapshots],
+  );
+  const canLoadSales = !!demoSnapshots || ownShop;
+  const guestPrompt = (
+    <div className="guest-card">
+      <h3>{t.guestTitle}</h3>
+      <p>{t.guestBody}</p>
+      {acct.status.kind === 'signedOut' && (
+        <button type="button" className="btn btn-primary" onClick={() => setAccountOpen(true)}>
+          {t.signIn}
+        </button>
+      )}
+    </div>
+  );
   const riskByLane: Partial<Record<Lane, number>> = {};
   for (const r of d?.results ?? []) {
     if (r.moneyAtRisk > 0) riskByLane[r.lane] = (riskByLane[r.lane] ?? 0) + r.moneyAtRisk;
@@ -293,6 +316,16 @@ export function ShopApp({ onLang }: ShopAppProps) {
           </section>
         ) : (
           <>
+            {!signedIn && !shop.demoId && acct.status.kind !== 'loading' && (
+              <div className="guest-banner" role="note">
+                <p>{t.guestBanner}</p>
+                {acct.status.kind === 'signedOut' && (
+                  <button type="button" className="btn" onClick={() => setAccountOpen(true)}>
+                    {t.signIn}
+                  </button>
+                )}
+              </div>
+            )}
             <section className="today" aria-labelledby="risk-h">
               <div>
                 <h1 id="risk-h" className="risk-label">
@@ -459,8 +492,16 @@ export function ShopApp({ onLang }: ShopAppProps) {
       </Sheet>
 
       <Sheet open={viewingHistory} onClose={() => setViewingHistory(false)} title={t.history}>
-        {!hist.data && d && <History snapshots={[]} promotions={[]} riskByLane={riskByLane} />}
         {shop.demoId && <p className="src-note">{t.demoHistory}</p>}
+        {!hist.data && d && (
+          <History
+            snapshots={[]}
+            promotions={[]}
+            riskByLane={riskByLane}
+            loadSales={canLoadSales ? loadSales : undefined}
+            guestPrompt={guestPrompt}
+          />
+        )}
         {hist.error && (
           <p className="notice" data-tone="error">
             {hist.error}
@@ -471,6 +512,8 @@ export function ShopApp({ onLang }: ShopAppProps) {
             snapshots={hist.data.snapshots}
             promotions={hist.data.promotions}
             riskByLane={riskByLane}
+            loadSales={canLoadSales ? loadSales : undefined}
+            guestPrompt={guestPrompt}
             onSold={
               hist.data.own
                 ? (id, sold) =>

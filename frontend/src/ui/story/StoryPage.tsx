@@ -14,8 +14,7 @@ import { rupees } from '../../../../shared/core/templates';
 import { summarize, triageAll, type TriageResult } from '../../../../shared/core/triage';
 import { loadSampleShop } from '../../../../shared/data/sampleShops';
 import { BrandMark } from '../Brand';
-import { BLANK_SHOP, readSavedShop } from '../app/useShop';
-import { writePref } from '../prefs';
+import { BLANK_SHOP, readSavedShop, storeShop } from '../app/useShop';
 import { navigate } from '../router';
 import type { Bill, HandbillScene } from './handbills';
 import './story.css';
@@ -95,7 +94,8 @@ function DropSheet() {
         // Keep an existing shop profile; only the stock list is replaced.
         if (readSavedShop() && !confirm('This replaces your current stock list. Continue?')) return;
         const shop = readSavedShop() ?? BLANK_SHOP;
-        if (!writePref('cm-shop', JSON.stringify({ shop, items: res.items }))) {
+        // Kept for this visit; the app keeps it longer once the owner signs in.
+        if (!storeShop(JSON.stringify({ shop, items: res.items }), false)) {
           setError('This browser is not saving data (private mode?). Open the demo shop instead.');
           return;
         }

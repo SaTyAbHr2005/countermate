@@ -145,6 +145,7 @@ Money at risk per item = units that will not sell in time × cost price. The boa
 | `GET` / `PUT /api/shop` | Shop profile | The signed-in shop's profile |
 | `GET /api/snapshots?days=N` | Up to 90 days | Daily stock snapshots, oldest first |
 | `POST /api/snapshots` | Today's date (one day either side) and up to 2,000 items | Saves one snapshot per shop per day |
+| `GET /api/summary?days=N` | 1 to 366 days | Turnover, units and stock value per day and month, and the top items |
 | `GET` / `POST` / `PATCH /api/promotions` | Promotion sent, or units sold | Promotion log with results |
 
 ## Data model in MongoDB

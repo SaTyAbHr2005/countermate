@@ -109,6 +109,11 @@ const en = {
   useAccountStock: 'Your account has saved stock. Replace the list on this device with it?',
   uploadDeviceStock: 'Save the stock on this device to your account?',
   continueGoogle: 'Continue with Google',
+  guestTitle: 'Sign in to see your sales over time',
+  guestBody:
+    'Without signing in, CounterMate works on today’s list only. Sign in to keep a record of every day and see turnover by week, month and year, your best sellers and what your offers brought back. The demo shops show what this looks like.',
+  guestBanner:
+    'You are not signed in, so this list is kept only until you close this page. Sign in to save it and build your sales history.',
   shopDetails: 'Shop details',
   shopName: 'Shop name',
   shopArea: 'Area or market',
@@ -246,6 +251,11 @@ const hi: Strings = {
   useAccountStock: 'आपके खाते में सेव स्टॉक है। इस फ़ोन की लिस्ट उससे बदलें?',
   uploadDeviceStock: 'इस फ़ोन का स्टॉक अपने खाते में सेव करें?',
   continueGoogle: 'Google से जारी रखें',
+  guestTitle: 'समय के साथ बिक्री देखने के लिए साइन इन करें',
+  guestBody:
+    'साइन इन के बिना CounterMate सिर्फ़ आज की लिस्ट पर काम करता है। साइन इन करें ताकि हर दिन का रिकॉर्ड रहे और हफ़्ते, महीने और साल की बिक्री, सबसे ज़्यादा बिकने वाले सामान और ऑफ़र से आई कमाई दिखे। डेमो दुकानों में यह सब देख सकते हैं।',
+  guestBanner:
+    'आप साइन इन नहीं हैं, इसलिए यह लिस्ट सिर्फ़ इस पेज के बंद होने तक रहेगी। इसे सेव करने और बिक्री का हिसाब रखने के लिए साइन इन करें।',
   shopDetails: 'दुकान की जानकारी',
   shopName: 'दुकान का नाम',
   shopArea: 'इलाका या बाज़ार',

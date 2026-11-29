@@ -131,3 +131,94 @@ export function summarizePromotions(promotions: PromotionOutcome[]): PromotionSu
     sellThroughPct: unitsOffered === 0 ? 0 : Math.round((unitsSold / unitsOffered) * 100),
   };
 }
+
+export interface SalesDay {
+  date: string;
+  units: number;
+  /** Units sold times that day's selling price, in rupees. */
+  turnover: number;
+  /** Stock on the shelf that day, valued at selling price. */
+  stockValue: number;
+}
+
+export interface SalesMonth {
+  /** yyyy-mm */
+  month: string;
+  units: number;
+  turnover: number;
+}
+
+export interface ItemTurnover {
+  name: string;
+  units: number;
+  turnover: number;
+}
+
+export interface SalesSummary {
+  days: SalesDay[];
+  months: SalesMonth[];
+  /** The ten items that brought in the most. */
+  top: ItemTurnover[];
+  units: number;
+  turnover: number;
+}
+
+const r2 = (n: number) => Math.round(n * 100) / 100;
+
+/**
+ * Sales and turnover for every day from `since` on, worked out from the drop in
+ * stock between consecutive snapshots. A rise means a delivery, so it is not
+ * counted as a sale. Turnover is an estimate: the app sees stock counts, not bills.
+ */
+export function summarizeSales(snapshots: Snapshot[], since = ''): SalesSummary {
+  const sorted = [...snapshots].sort((a, b) => a.date.localeCompare(b.date));
+  const days: SalesDay[] = [];
+  const months = new Map<string, SalesMonth>();
+  const items = new Map<string, ItemTurnover>();
+
+  for (let i = 1; i < sorted.length; i++) {
+    const prev = sorted[i - 1]!;
+    const cur = sorted[i]!;
+    if (cur.date < since || daysBetween(prev.date, cur.date) <= 0) continue;
+    const before = totals(prev.items);
+    const price = new Map(cur.items.map((it) => [itemKey(it.name), it.sellPrice]));
+    let units = 0;
+    let turnover = 0;
+    for (const [key, qtyAfter] of totals(cur.items)) {
+      const qtyBefore = before.get(key);
+      if (qtyBefore === undefined || qtyAfter > qtyBefore) continue;
+      const sold = qtyBefore - qtyAfter;
+      const money = sold * (price.get(key) ?? 0);
+      units += sold;
+      turnover += money;
+      const name = cur.items.find((it) => itemKey(it.name) === key)?.name ?? key;
+      const row = items.get(key) ?? { name, units: 0, turnover: 0 };
+      row.units += sold;
+      row.turnover += money;
+      items.set(key, row);
+    }
+    const stockValue = cur.items.reduce((s, it) => s + it.qty * it.sellPrice, 0);
+    days.push({
+      date: cur.date,
+      units: r2(units),
+      turnover: r2(turnover),
+      stockValue: r2(stockValue),
+    });
+    const m = cur.date.slice(0, 7);
+    const month = months.get(m) ?? { month: m, units: 0, turnover: 0 };
+    month.units = r2(month.units + units);
+    month.turnover = r2(month.turnover + turnover);
+    months.set(m, month);
+  }
+
+  return {
+    days,
+    months: [...months.values()],
+    top: [...items.values()]
+      .map((t) => ({ ...t, units: r2(t.units), turnover: r2(t.turnover) }))
+      .sort((a, b) => b.turnover - a.turnover)
+      .slice(0, 10),
+    units: r2(days.reduce((s, d) => s + d.units, 0)),
+    turnover: r2(days.reduce((s, d) => s + d.turnover, 0)),
+  };
+}

@@ -208,7 +208,7 @@ function moneyNumbers(req: AssistantRequest): Set<number> {
   return out;
 }
 
-const LINK =/https?:|www\.|\.com\b|\.in\b|wa\.me|@/i;
+const LINK = /https?:|www\.|\.com\b|\.in\b|wa\.me|@/i;
 
 /**
  * Accepts a model answer only if every number in it is one the app supplied,

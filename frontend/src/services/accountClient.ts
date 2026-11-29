@@ -1,4 +1,4 @@
-import type { Snapshot } from '../../../shared/core/history';
+import type { SalesSummary, Snapshot } from '../../../shared/core/history';
 import type { Item, Shop } from '../../../shared/core/schema';
 
 /** A promotion the shop sent, as /api/promotions returns it. */
@@ -61,6 +61,8 @@ export const account = {
     ),
   logPromotion: (p: Omit<PromotionRecord, 'id' | 'soldUnits' | 'sentAt'>) =>
     call<{ id: string }>('/api/promotions', send('POST', p)),
+  summary: (days: number) =>
+    call<{ summary: SalesSummary }>(`/api/summary?days=${days}`).then((r) => r.summary),
   recordSold: (id: string, soldUnits: number) =>
     call<{ updated: true }>('/api/promotions', send('PATCH', { id, soldUnits })),
 };

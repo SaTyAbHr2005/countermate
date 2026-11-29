@@ -44,7 +44,10 @@ describe('account client', () => {
 });
 
 describe('sign-in and history in the app', () => {
-  beforeEach(() => localStorage.clear());
+  beforeEach(() => {
+    localStorage.clear();
+    sessionStorage.clear();
+  });
 
   it('offers Google sign-in when accounts are configured', async () => {
     vi.stubGlobal(
@@ -155,5 +158,55 @@ describe('sign-in and history in the app', () => {
     );
     await new Promise((r) => setTimeout(r, 1800));
     expect(fetchMock.mock.calls.some(([, init]) => init?.method === 'POST')).toBe(false);
+  });
+});
+
+describe('without signing in', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    sessionStorage.clear();
+  });
+
+  it('keeps a guest’s own stock only for this visit and asks them to sign in for history', async () => {
+    vi.stubGlobal(
+      'fetch',
+      respond({
+        'GET /api/auth': { signedIn: false, googleClientId: 'abc.apps.googleusercontent.com' },
+      }),
+    );
+    history.replaceState(null, '', '/app');
+    render(<App />);
+    await userEvent.click(screen.getAllByRole('button', { name: 'Add stock' })[0]!);
+    await userEvent.click(screen.getByRole('button', { name: /Paste from Excel/ }));
+    await userEvent.type(
+      screen.getByLabelText('Paste your cells here'),
+      'Item,Qty,Unit,Price{enter}Tea,4,pkt,10',
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Check the list' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Use these items' }));
+
+    expect(sessionStorage.getItem('cm-shop')).toContain('Tea');
+    expect(localStorage.getItem('cm-shop')).toBeNull();
+    expect(await screen.findByText(/kept only until you close this page/)).toBeInTheDocument();
+
+    await userEvent.keyboard('{Escape}');
+    await userEvent.click(screen.getByRole('button', { name: 'Dashboard' }));
+    expect(
+      screen.getByRole('heading', { name: 'Sign in to see your sales over time' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Sales turnover' })).not.toBeInTheDocument();
+  });
+
+  it('shows the demo shop’s full year of sales', async () => {
+    vi.stubGlobal('fetch', respond({ 'GET /api/auth': { signedIn: false, googleClientId: null } }));
+    history.replaceState(null, '', '/app?demo=kirana');
+    render(<App />);
+    await userEvent.click(screen.getByRole('button', { name: 'Dashboard' }));
+    await userEvent.click(await screen.findByRole('button', { name: '12 months' }));
+    expect(await screen.findByText('Turnover per month')).toBeInTheDocument();
+    expect(screen.getByText('Top items by turnover')).toBeInTheDocument();
+    expect(screen.getByRole('table')).toHaveTextContent('Nov');
+    await userEvent.click(screen.getByRole('button', { name: 'This month' }));
+    expect(await screen.findByText('Turnover per day')).toBeInTheDocument();
   });
 });
