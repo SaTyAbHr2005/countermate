@@ -14,7 +14,7 @@ import { rupees } from '../../../../shared/core/templates';
 import { summarize, triageAll, type TriageResult } from '../../../../shared/core/triage';
 import { loadSampleShop } from '../../../../shared/data/sampleShops';
 import { BrandMark } from '../Brand';
-import { BLANK_SHOP } from '../app/useShop';
+import { BLANK_SHOP, readSavedShop } from '../app/useShop';
 import { writePref } from '../prefs';
 import { navigate } from '../router';
 import type { HandbillScene } from './handbills';
@@ -61,6 +61,14 @@ const REGISTER = [
   { hand: 'Parle-G — 60 pkt', lane: 'healthy' },
 ];
 
+const STOCK: Record<string, string> = {
+  clear: '#F6D44B',
+  reorder: '#A7DDBF',
+  dead: '#F4AFC0',
+  overstock: '#E2D3AE',
+  healthy: '#FFFFFF',
+};
+
 const PRESS_LANGS: { lang: Lang; label: string }[] = [
   { lang: 'en', label: 'English' },
   { lang: 'hi', label: 'हिन्दी' },
@@ -84,7 +92,13 @@ function DropSheet() {
           setError(res.fatal ?? 'No usable rows found. Check the headings and try again.');
           return;
         }
-        writePref('cm-shop', JSON.stringify({ shop: BLANK_SHOP, items: res.items }));
+        // Keep an existing shop profile; only the stock list is replaced.
+        if (readSavedShop() && !confirm('This replaces your current stock list. Continue?')) return;
+        const shop = readSavedShop() ?? BLANK_SHOP;
+        if (!writePref('cm-shop', JSON.stringify({ shop, items: res.items }))) {
+          setError('This browser is not saving data (private mode?). Open the demo shop instead.');
+          return;
+        }
         navigate('/app');
       })
       .catch(() => setError('That file could not be read. Save it as CSV and try again.'));
@@ -152,10 +166,6 @@ export default function StoryPage() {
     ? templateFor(demo.clearance, { shop: demo.shop, language: pressLang })
     : '';
 
-  useEffect(() => {
-    document.title = 'CounterMate: what to clear, what to reorder, who to tell';
-  }, []);
-
   // Typewriter for the WhatsApp bubble; instant for reduced motion.
   const reduced = prefersReduced();
   useEffect(() => {
@@ -178,6 +188,7 @@ export default function StoryPage() {
   // 3D handbills, loaded after first paint so the headline is never blocked.
   useEffect(() => {
     let scene: HandbillScene | null = null;
+    let trigger: ScrollTrigger | null = null;
     let cancelled = false;
     const still = prefersReduced();
     const start = () =>
@@ -185,7 +196,7 @@ export default function StoryPage() {
         if (cancelled || !stage.current) return;
         scene = mountHandbills(stage.current, still);
         if (scene) stage.current.dataset.live = 'true';
-        ScrollTrigger.create({
+        trigger = ScrollTrigger.create({
           trigger: '.s-hero',
           start: 'top top',
           end: 'bottom top',
@@ -198,6 +209,7 @@ export default function StoryPage() {
     return () => {
       cancelled = true;
       if ('cancelIdleCallback' in window && typeof idle === 'number') cancelIdleCallback(idle);
+      trigger?.kill();
       scene?.dispose();
     };
   }, []);
@@ -245,8 +257,9 @@ export default function StoryPage() {
         .to('.s-step-2', { opacity: 0.25, duration: 0.3 })
         .fromTo('.s-step-3', { opacity: 0.25 }, { opacity: 1, duration: 0.3 }, '<')
         .to('.s-register', { rotateX: 0, rotateZ: 0, duration: 0.5 }, '<')
-        .to(
+        .fromTo(
           '.s-row',
+          { backgroundColor: 'rgba(255,255,255,0)' },
           {
             backgroundColor: (_i, el) => (el as HTMLElement).dataset.stock ?? '#fff',
             duration: 0.4,
@@ -326,7 +339,12 @@ export default function StoryPage() {
       );
     }, root);
 
+    // Pins are measured before the handwriting font arrives; measure again after.
+    let live = true;
+    void document.fonts?.ready.then(() => live && ScrollTrigger.refresh());
+
     return () => {
+      live = false;
       ctx.revert();
       gsap.ticker.remove(tick);
       lenis.destroy();
@@ -356,7 +374,7 @@ export default function StoryPage() {
         </a>
       </header>
 
-      <main id="story-main">
+      <main id="story-main" tabIndex={-1}>
         <section className="s-hero" aria-labelledby="hero-h">
           <div className="s-stage" ref={stage} aria-hidden="true">
             <div className="s-static">
@@ -393,15 +411,8 @@ export default function StoryPage() {
                   <li
                     key={r.hand}
                     className="s-row"
-                    data-stock={
-                      {
-                        clear: '#F6D44B',
-                        reorder: '#A7DDBF',
-                        dead: '#F4AFC0',
-                        overstock: '#E2D3AE',
-                        healthy: '#FFFFFF',
-                      }[r.lane]
-                    }
+                    data-stock={STOCK[r.lane]}
+                    style={reduced ? { backgroundColor: STOCK[r.lane] } : undefined}
                   >
                     <span className="s-hand">{r.hand}</span>
                     <span className="s-typed" aria-hidden="true">

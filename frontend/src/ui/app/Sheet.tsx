@@ -15,6 +15,7 @@ interface SheetProps {
  */
 export function Sheet({ open, onClose, title, children }: SheetProps) {
   const ref = useRef<HTMLDialogElement>(null);
+  const pressedBackdrop = useRef(false);
   const t = useT();
 
   useEffect(() => {
@@ -38,8 +39,11 @@ export function Sheet({ open, onClose, title, children }: SheetProps) {
       className="sheet"
       aria-labelledby="sheet-title"
       onClose={onClose}
+      onMouseDown={(e) => {
+        pressedBackdrop.current = e.target === ref.current;
+      }}
       onClick={(e) => {
-        if (e.target === ref.current) onClose();
+        if (pressedBackdrop.current && e.target === ref.current) onClose();
       }}
     >
       {open && (

@@ -2,7 +2,7 @@ import { navigate } from './router';
 
 export function NotFound() {
   return (
-    <main className="lost">
+    <main id="main" className="lost" tabIndex={-1}>
       <div className="lost-bill">
         <h1>This page fell off the wall.</h1>
         <p>

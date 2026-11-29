@@ -125,12 +125,14 @@ function OfferStudio({
   const [qr, setQr] = useState('');
   const [phone, setPhone] = useState(shop.whatsapp ?? '');
 
+  // Keyed on the offer's content, so saving the shop's number doesn't refetch the copy.
+  const offerJson = JSON.stringify(offer);
   useEffect(() => {
     let live = true;
     void requestPromos({
       shop: { name: shop.name, locality: shop.locality || shop.name },
       language: lang,
-      offers: [offer],
+      offers: [JSON.parse(offerJson) as PromoOffer],
     }).then((res) => {
       const m = res.messages[0];
       if (live && m) setWritten({ key: copyKey, text: m.text, source: m.source });
@@ -138,15 +140,19 @@ function OfferStudio({
     return () => {
       live = false;
     };
-  }, [offer, lang, copyKey, shop.name, shop.locality]);
+  }, [offerJson, lang, copyKey, shop.name, shop.locality]);
 
   const itemName =
     offer.kind === 'clearance' ? offer.itemName : `${offer.slowName} + ${offer.partnerName}`;
   const price = offer.kind === 'clearance' ? offer.offerPrice : offer.bundlePrice;
-  const reserveLink = whatsappLink(reserveMessage(shop.name, itemName, price, lang), shop.whatsapp);
+  const shopNumber = normalizeIndianMobile(phone);
+  const reserveLink = shopNumber
+    ? whatsappLink(reserveMessage(shop.name, itemName, price, lang), shopNumber)
+    : '';
 
   useEffect(() => {
     let live = true;
+    if (!reserveLink) return;
     QRCode.toDataURL(reserveLink, { margin: 1, width: 264, color: { dark: '#16203a' } })
       .then((url) => live && setQr(url))
       .catch(() => live && setQr(''));
@@ -155,7 +161,7 @@ function OfferStudio({
     };
   }, [reserveLink]);
 
-  const phoneOk = phone === '' || normalizeIndianMobile(phone) !== null;
+  const phoneOk = phone === '' || shopNumber !== null;
 
   return (
     <>
@@ -221,8 +227,8 @@ function OfferStudio({
             aria-invalid={!phoneOk}
             onChange={(e) => setPhone(e.target.value)}
             onBlur={() => {
-              if (phone && normalizeIndianMobile(phone))
-                onShopChange({ whatsapp: normalizeIndianMobile(phone)! });
+              if (shopNumber && shopNumber !== shop.whatsapp)
+                onShopChange({ whatsapp: shopNumber });
             }}
           />
           {!phoneOk && (
@@ -245,10 +251,13 @@ function OfferStudio({
           ) : (
             <p className="poster-was">Save {rupees(offer.saving)}</p>
           )}
-          {qr && <img className="poster-qr" src={qr} alt="" width={132} height={132} />}
-          <p className="poster-scan">{t.scanToReserve}</p>
+          {reserveLink && qr && (
+            <img className="poster-qr" src={qr} alt="" width={132} height={132} />
+          )}
+          {reserveLink && <p className="poster-scan">{t.scanToReserve}</p>}
         </div>
-        <button type="button" className="btn" onClick={() => print()}>
+        {!reserveLink && <p className="src-note">{t.needNumber}</p>}
+        <button type="button" className="btn" disabled={!reserveLink} onClick={() => print()}>
           <Printer size={20} strokeWidth={1.75} aria-hidden="true" />
           {t.print}
         </button>

@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { ClipboardPaste, Download, FileSpreadsheet, Store } from 'lucide-react';
 import {
   itemsToCsv,
@@ -66,6 +66,21 @@ export function AddStock({ onItems, onDemo }: AddStockProps) {
   const [pasted, setPasted] = useState('');
   const [result, setResult] = useState<IngestResult | null>(null);
   const [over, setOver] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const firstStep = useRef(true);
+
+  // Each step replaces the controls, so move focus into the new step.
+  useEffect(() => {
+    if (firstStep.current) {
+      firstStep.current = false;
+      return;
+    }
+    const el = box.current;
+    const target =
+      el?.querySelector<HTMLElement>('[data-focus]') ??
+      el?.querySelectorAll<HTMLElement>('button, input, textarea')[step === 'choose' ? 0 : 1];
+    target?.focus();
+  }, [step]);
 
   const check = (text: string) => {
     setResult(parseInventoryCsv(text));
@@ -107,7 +122,7 @@ export function AddStock({ onItems, onDemo }: AddStockProps) {
 
   if (step === 'upload') {
     return (
-      <>
+      <div ref={box} className="step">
         {back}
         {/* The label opens the file picker for keyboard and touch; dragging a file onto it is an extra. */}
         {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
@@ -145,13 +160,13 @@ export function AddStock({ onItems, onDemo }: AddStockProps) {
           <Download size={20} strokeWidth={1.75} aria-hidden="true" />
           {t.wayTemplate}
         </button>
-      </>
+      </div>
     );
   }
 
   if (step === 'paste') {
     return (
-      <>
+      <div ref={box} className="step">
         {back}
         <div className="field">
           <label htmlFor={pasteId}>{t.pasteLabel}</label>
@@ -170,13 +185,13 @@ export function AddStock({ onItems, onDemo }: AddStockProps) {
         >
           {t.check}
         </button>
-      </>
+      </div>
     );
   }
 
   if (step === 'demo') {
     return (
-      <>
+      <div ref={box} className="step">
         {back}
         <ul className="ways">
           {DEMOS.map((d) => (
@@ -189,16 +204,16 @@ export function AddStock({ onItems, onDemo }: AddStockProps) {
             />
           ))}
         </ul>
-      </>
+      </div>
     );
   }
 
   if (step === 'check' && result) {
     const bad = result.errors.length;
     return (
-      <>
+      <div ref={box} className="step">
         {back}
-        <div role="status">
+        <div role="status" data-focus tabIndex={-1}>
           {result.fatal ? (
             <p className="notice" data-tone="error">
               {result.fatal}
@@ -227,12 +242,12 @@ export function AddStock({ onItems, onDemo }: AddStockProps) {
         >
           {t.useItems}
         </button>
-      </>
+      </div>
     );
   }
 
   return (
-    <>
+    <div ref={box} className="step">
       <p>{t.ways}</p>
       <ul className="ways">
         <Way
@@ -260,6 +275,6 @@ export function AddStock({ onItems, onDemo }: AddStockProps) {
           onClick={() => setStep('demo')}
         />
       </ul>
-    </>
+    </div>
   );
 }

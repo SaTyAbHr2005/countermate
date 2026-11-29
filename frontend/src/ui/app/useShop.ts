@@ -26,6 +26,16 @@ function isSample(id: string | null): id is SampleShopId {
   return SAMPLE_SHOP_IDS.includes(id as SampleShopId);
 }
 
+/** The shop profile saved on this device, if any. */
+export function readSavedShop(): Shop | null {
+  try {
+    const parsed = Saved.safeParse(JSON.parse(readPref(STORE_KEY) ?? 'null'));
+    return parsed.success ? parsed.data.shop : null;
+  } catch {
+    return null;
+  }
+}
+
 /** ?demo=kirana opens a demo shop; otherwise whatever this device saved last. */
 function initialState(): ShopState | null {
   const demo = new URLSearchParams(location.search).get('demo');

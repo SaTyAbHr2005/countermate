@@ -9,12 +9,15 @@ export function readPref(key: string): string | null {
   }
 }
 
-export function writePref(key: string, value: string | null) {
+/** Returns false when the browser refused to store it. */
+export function writePref(key: string, value: string | null): boolean {
   try {
     if (value === null) localStorage.removeItem(key);
     else localStorage.setItem(key, value);
+    return true;
   } catch {
     /* storage unavailable: the choice lasts for this visit only */
+    return false;
   }
 }
 

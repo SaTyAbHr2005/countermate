@@ -697,6 +697,9 @@ dialog.sheet::backdrop {
 }
 
 /* ---------- Add stock ---------- */
+.step {
+  display: contents;
+}
 .ways {
   display: grid;
   gap: 10px;

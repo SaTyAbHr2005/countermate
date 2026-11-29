@@ -208,6 +208,7 @@ export function mountHandbills(host: HTMLElement, still: boolean): HandbillScene
       geometry.dispose();
       material.dispose();
       texture.dispose();
+      renderer.forceContextLoss();
       renderer.dispose();
       renderer.domElement.remove();
     },

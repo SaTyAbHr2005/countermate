@@ -77,6 +77,9 @@ const en = {
   noOffer: 'No discount makes sense for this item: the price is already at or below cost.',
   itemsFound: 'items ready',
   readError: 'That file could not be read. Save it as CSV and try again.',
+  needNumber: 'Add your shop’s WhatsApp number so the QR code on the poster reaches you.',
+  replaceStock: 'This replaces your current stock list. Continue?',
+  storageError: 'This browser is not saving data (private mode?). Allow site data and try again.',
 } as const;
 
 export type Strings = Record<keyof typeof en, string>;
@@ -152,6 +155,9 @@ const hi: Strings = {
   noOffer: 'इस आइटम पर छूट ठीक नहीं: दाम पहले से ख़रीद दाम के बराबर या कम है।',
   itemsFound: 'आइटम तैयार',
   readError: 'यह फ़ाइल पढ़ी नहीं जा सकी। CSV में सेव करके फिर कोशिश करें।',
+  needNumber: 'दुकान का व्हाट्सऐप नंबर डालें, ताकि पोस्टर का QR कोड आप तक पहुँचे।',
+  replaceStock: 'इससे आपकी मौजूदा स्टॉक लिस्ट बदल जाएगी। आगे बढ़ें?',
+  storageError: 'यह ब्राउज़र डेटा सेव नहीं कर रहा (प्राइवेट मोड?)। साइट डेटा की अनुमति देकर फिर कोशिश करें।',
 };
 
 export const STRINGS: Record<UiLang, Strings> = { en, hi };

@@ -138,7 +138,7 @@ export function ShopApp({ onLang }: ShopAppProps) {
         </div>
       </header>
 
-      <main id="main" className="wrap app-main">
+      <main id="main" className="wrap app-main" tabIndex={-1}>
         {!d || !shop.shop ? (
           <section className="empty">
             <h1>{t.emptyTitle}</h1>
@@ -265,6 +265,7 @@ export function ShopApp({ onLang }: ShopAppProps) {
       <Sheet open={adding} onClose={() => setAdding(false)} title={t.addStock}>
         <AddStock
           onItems={(items) => {
+            if (shop.items.length > 0 && !confirm(t.replaceStock)) return;
             shop.setItems(items);
             setAdding(false);
             say(t.loaded);
