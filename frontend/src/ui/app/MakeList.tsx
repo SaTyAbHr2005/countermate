@@ -63,8 +63,13 @@ export function MakeList({ onItems }: MakeListProps) {
     setRows(CATALOGUE[id].map(toRow));
   };
 
-  const update = (i: number, patch: Partial<Row>) =>
-    setRows((rs) => rs.map((r, j) => (j === i ? { ...r, ...patch } : r)));
+  // Patches may be functions of the latest row, so fast repeated taps all count.
+  const update = (i: number, patch: Partial<Row> | ((r: Row) => Partial<Row>)) =>
+    setRows((rs) =>
+      rs.map((r, j) =>
+        j === i ? { ...r, ...(typeof patch === 'function' ? patch(r) : patch) } : r,
+      ),
+    );
 
   const chosen = rows.filter((r) => r.qty > 0);
   const shown = useMemo(() => {
@@ -139,7 +144,7 @@ export function MakeList({ onItems }: MakeListProps) {
                   type="button"
                   className="btn btn-icon"
                   disabled={r.qty === 0}
-                  onClick={() => update(i, { qty: Math.max(0, r.qty - 1) })}
+                  onClick={() => update(i, (cur) => ({ qty: Math.max(0, cur.qty - 1) }))}
                 >
                   <Minus size={20} strokeWidth={2} aria-hidden="true" />
                   <span className="sr-only">
@@ -158,7 +163,7 @@ export function MakeList({ onItems }: MakeListProps) {
                 <button
                   type="button"
                   className="btn btn-icon"
-                  onClick={() => update(i, { qty: r.qty + 1 })}
+                  onClick={() => update(i, (cur) => ({ qty: Math.min(1_000_000, cur.qty + 1) }))}
                 >
                   <Plus size={20} strokeWidth={2} aria-hidden="true" />
                   <span className="sr-only">

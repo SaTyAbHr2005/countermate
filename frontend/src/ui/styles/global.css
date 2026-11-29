@@ -292,6 +292,10 @@ textarea {
 
 /* Phones: shop name on its own row, tools underneath. */
 @media (max-width: 599px) {
+  /* On phones the bar scrolls away; the bottom bar keeps the main actions in reach. */
+  .topbar {
+    position: static;
+  }
   .topbar-in {
     flex-wrap: wrap;
     gap: 4px 2px;
@@ -1063,8 +1067,11 @@ textarea {
 /* ---------- Assistant ---------- */
 .ask-fab {
   position: fixed;
-  right: 16px;
-  bottom: calc(84px + env(safe-area-inset-bottom));
+  right: var(--gutter);
+  /* Phones: sits inside the bottom bar, next to Add stock. */
+  bottom: calc(10px + env(safe-area-inset-bottom));
+  min-width: 104px;
+  justify-content: center;
   z-index: 16;
   display: inline-flex;
   align-items: center;
@@ -1177,6 +1184,9 @@ textarea {
 }
 .bottom-bar .btn {
   flex: 1;
+}
+.bottom-bar:has(~ .ask-fab) {
+  padding-right: calc(var(--gutter) + 116px);
 }
 .desk-only {
   display: none;
