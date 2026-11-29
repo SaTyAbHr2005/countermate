@@ -192,8 +192,11 @@ export async function mountHandbills(
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     // Keep the whole fan in view on narrow screens.
-    camera.position.z = w / h < 0.9 ? 10.5 : 8.4;
-    group.position.x = w / h < 0.9 ? 0 : 0.5;
+    // Fit the whole fan (about 6 units wide and 4 tall, with room for the
+    // scroll spread and tilt) inside the stage at any size.
+    const half = Math.tan((camera.fov * Math.PI) / 360);
+    camera.position.z = Math.max(3.1 / (half * camera.aspect), 2.3 / half);
+    group.position.set(0, 0.15, 0);
     camera.updateProjectionMatrix();
   };
 

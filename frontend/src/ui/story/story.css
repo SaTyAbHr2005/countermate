@@ -27,6 +27,7 @@
   background: linear-gradient(rgb(28 43 102 / 0.9), rgb(28 43 102 / 0));
 }
 .s-btn-ghost {
+  white-space: nowrap;
   border-color: rgb(238 240 247 / 0.6);
   color: var(--s-text);
 }
