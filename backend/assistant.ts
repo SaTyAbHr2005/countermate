@@ -13,7 +13,7 @@ import { LlmError } from './llm.js';
 import type { PromoDeps } from './promo.js';
 import { clientKey, createRateLimiter } from './rateLimit.js';
 
-export const MAX_ASSISTANT_BODY = 48 * 1024;
+const MAX_ASSISTANT_BODY = 48 * 1024;
 
 const SYSTEM = (lang: 'en' | 'hi') =>
   [

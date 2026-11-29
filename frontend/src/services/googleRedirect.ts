@@ -16,7 +16,7 @@ function randomToken(): string {
 }
 
 /** Where Google sends the owner back; must be listed under Authorized redirect URIs. */
-export const redirectUri = () => `${location.origin}/app`;
+const redirectUri = () => `${location.origin}/app`;
 
 export function startGoogleSignIn(clientId: string) {
   const state = randomToken();

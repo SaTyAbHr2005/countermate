@@ -15,7 +15,7 @@ export const LANES: Lane[] = [
 ];
 
 /** How close to expiry an item must be before it is considered for clearance. */
-export const EXPIRY_WINDOW_DAYS: Record<Category, number> = {
+const EXPIRY_WINDOW_DAYS: Record<Category, number> = {
   bakery: 2,
   dairy: 3,
   produce: 3,
@@ -27,10 +27,10 @@ export const EXPIRY_WINDOW_DAYS: Record<Category, number> = {
   other: 14,
 };
 
-export const RX_RETURN_WINDOW_DAYS = 90;
-export const DEAD_STOCK_DAYS = 30;
-export const OVERSTOCK_COVER_DAYS = 60;
-export const REORDER_TARGET_COVER_DAYS = 7;
+const RX_RETURN_WINDOW_DAYS = 90;
+const DEAD_STOCK_DAYS = 30;
+const OVERSTOCK_COVER_DAYS = 60;
+const REORDER_TARGET_COVER_DAYS = 7;
 
 export interface TriageContext {
   today: string;
@@ -121,6 +121,7 @@ export function triageItem(item: Item, ctx: TriageContext): TriageResult {
       Math.ceil(velocity * (leadDays + REORDER_TARGET_COVER_DAYS) - item.qty),
     );
     const cover = Math.floor(item.qty / velocity);
+    const left = cover < 1 ? 'Less than a day' : `About ${plural(cover, 'day')}`;
     return {
       ...base,
       lane: 'reorder',
@@ -128,7 +129,7 @@ export function triageItem(item: Item, ctx: TriageContext): TriageResult {
       reason:
         item.qty === 0
           ? `Out of stock while selling ${round2(velocity)} a day. Order ${reorderQty}.`
-          : `About ${plural(cover, 'day')} of stock left and restock takes ${plural(leadDays, 'day')}. Order ${reorderQty}.`,
+          : `${left} of stock left and restock takes ${plural(leadDays, 'day')}. Order ${reorderQty}.`,
     };
   }
 

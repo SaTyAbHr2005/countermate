@@ -3,7 +3,7 @@ import { z } from 'zod';
 // No eval-based fast path: the site's CSP forbids eval, and skipping zod's probe keeps the console clean.
 z.config({ jitless: true });
 
-export const CATEGORIES = [
+const CATEGORIES = [
   'grocery',
   'bakery',
   'dairy',
@@ -29,7 +29,7 @@ const isoDate = z
 /** Digits with an optional leading +, as typed for an Indian mobile number. */
 const phone = z.string().regex(/^\+?\d{8,15}$/, 'Expected a phone number');
 
-export const CategorySchema = z.enum(CATEGORIES);
+const CategorySchema = z.enum(CATEGORIES);
 export const LangSchema = z.enum(LANGUAGES);
 
 export const ItemSchema = z.object({

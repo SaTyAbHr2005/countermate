@@ -172,7 +172,7 @@ export function handleShop(request: Request, deps: AccountDeps): Promise<Respons
 }
 
 /** Longest range the sales summary covers: a year, plus a day for the first day's sales. */
-export const MAX_SUMMARY_DAYS = 366;
+const MAX_SUMMARY_DAYS = 366;
 
 /**
  * GET ?days=N (1 to 366): sales, turnover and stock value per day and month,

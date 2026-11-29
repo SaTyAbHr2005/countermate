@@ -6,6 +6,7 @@ import { summarize, triageAll } from '../../shared/core/triage';
 import { loadSampleShop } from '../../shared/data/sampleShops';
 import { AccountSheet } from '../../frontend/src/ui/app/AccountSheet';
 import { Board, Today } from '../../frontend/src/ui/app/Board';
+import { reasonFor } from '../../frontend/src/ui/app/reasons';
 import { Sheet } from '../../frontend/src/ui/app/Sheet';
 import { TopBar } from '../../frontend/src/ui/app/TopBar';
 import { useToast } from '../../frontend/src/ui/app/useToast';
@@ -139,5 +140,13 @@ describe('Sheet', () => {
       document.getElementById(d!.getAttribute('aria-labelledby')!)?.textContent;
     expect(label(first)).toBe('Dashboard');
     expect(label(second)).toBe('Sign in');
+  });
+});
+
+describe('reasonFor', () => {
+  it('tells a Hindi reader when less than a day of stock is left', () => {
+    const low = results.find((r) => r.lane === 'reorder' && (r.daysOfCover ?? 0) < 1)!;
+    expect(reasonFor(low, 'hi')).toMatch(/^एक दिन से भी कम/);
+    expect(reasonFor(low, 'en')).toBe(low.reason);
   });
 });

@@ -89,6 +89,12 @@ describe('triageItem', () => {
     expect(triageItem(item({ qty: 20, soldLast7Days: 35 }), ctx).lane).toBe('healthy');
   });
 
+  it('says less than a day instead of 0 days when stock is nearly gone', () => {
+    const r = triageItem(item({ qty: 3, soldLast7Days: 35 }), ctx);
+    expect(r.reason).toMatch(/^Less than a day of stock left/);
+    expect(triageItem(item({ qty: 6, soldLast7Days: 35 }), ctx).reason).toMatch(/^About 1 day /);
+  });
+
   it('reorders items that are out of stock but selling', () => {
     const r = triageItem(item({ qty: 0, soldLast7Days: 14 }), ctx);
     expect(r.lane).toBe('reorder');

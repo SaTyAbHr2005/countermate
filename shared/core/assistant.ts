@@ -8,7 +8,7 @@ import { SAFE_TEXT } from './promo.js';
  */
 
 export const MAX_QUESTION = 500;
-export const MAX_ANSWER = 700;
+const MAX_ANSWER = 700;
 
 // Plain text only, the same filter used for offer messages.
 const SAFE = SAFE_TEXT;

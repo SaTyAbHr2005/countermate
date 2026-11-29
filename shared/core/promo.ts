@@ -26,7 +26,7 @@ const shortText = (max: number) =>
 
 const money = z.number().finite().min(0).max(1_000_000);
 
-export const ClearanceOfferSchema = z.object({
+const ClearanceOfferSchema = z.object({
   kind: z.literal('clearance'),
   id: shortText(120),
   itemName: shortText(80),
@@ -37,7 +37,7 @@ export const ClearanceOfferSchema = z.object({
   daysLeft: z.number().int().min(0).max(365),
 });
 
-export const BundleOfferSchema = z.object({
+const BundleOfferSchema = z.object({
   kind: z.literal('bundle'),
   id: shortText(120),
   slowName: shortText(80),
@@ -46,10 +46,7 @@ export const BundleOfferSchema = z.object({
   saving: money,
 });
 
-export const PromoOfferSchema = z.discriminatedUnion('kind', [
-  ClearanceOfferSchema,
-  BundleOfferSchema,
-]);
+const PromoOfferSchema = z.discriminatedUnion('kind', [ClearanceOfferSchema, BundleOfferSchema]);
 
 export const PromoRequestSchema = z
   .object({
@@ -74,7 +71,7 @@ export interface PromoResponse {
 }
 
 /** The prompt asks for 300 characters; allow some slack for Indic scripts. */
-export const MAX_PROMO_TEXT = 400;
+const MAX_PROMO_TEXT = 400;
 
 export function templateFor(
   offer: PromoOffer,

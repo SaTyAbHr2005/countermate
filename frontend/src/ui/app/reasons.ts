@@ -22,7 +22,9 @@ export function reasonFor(r: TriageResult, lang: UiLang): string {
     case 'reorder':
       return i.qty === 0
         ? `स्टॉक ख़त्म, रोज़ ${n1(r.velocity)} बिकता है। ${r.reorderQty} मँगाएँ।`
-        : `लगभग ${Math.floor(r.daysOfCover ?? 0)} दिन का स्टॉक बचा है। ${r.reorderQty} मँगाएँ।`;
+        : (r.daysOfCover ?? 0) < 1
+          ? `एक दिन से भी कम का स्टॉक बचा है। ${r.reorderQty} मँगाएँ।`
+          : `लगभग ${Math.floor(r.daysOfCover ?? 0)} दिन का स्टॉक बचा है। ${r.reorderQty} मँगाएँ।`;
     case 'dead': {
       const idle = i.lastSoldDate ? daysBetween(i.lastSoldDate, todayIso()) : undefined;
       return idle === undefined

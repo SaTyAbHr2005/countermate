@@ -287,7 +287,7 @@ const hi: Strings = {
   replaceStock: 'इससे आपकी मौजूदा स्टॉक लिस्ट बदल जाएगी। आगे बढ़ें?',
 };
 
-export const STRINGS: Record<UiLang, Strings> = { en, hi };
+const STRINGS: Record<UiLang, Strings> = { en, hi };
 
 export const LANE_NAMES: Record<UiLang, Record<Lane, string>> = {
   en: {

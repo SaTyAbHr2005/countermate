@@ -13,7 +13,7 @@ export const isJson = (request: Request) =>
  * Reads the body but stops as soon as it passes `max` bytes, so a client that
  * omits Content-Length cannot make the function buffer a huge payload.
  */
-export async function readCapped(request: Request, max: number): Promise<string | null> {
+async function readCapped(request: Request, max: number): Promise<string | null> {
   const declared = Number(request.headers.get('content-length'));
   if (Number.isFinite(declared) && declared > max) return null;
   if (!request.body) return '';

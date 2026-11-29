@@ -39,7 +39,7 @@ export async function getDb(): Promise<Db> {
 }
 
 /** Indexes double as constraints: one snapshot per shop per day. */
-export async function ensureIndexes(db: Db): Promise<void> {
+async function ensureIndexes(db: Db): Promise<void> {
   await Promise.all([
     db.collection(COLLECTIONS.snapshots).createIndex({ shopId: 1, date: -1 }, { unique: true }),
     db.collection(COLLECTIONS.promotions).createIndex({ shopId: 1, sentAt: -1 }),

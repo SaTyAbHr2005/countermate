@@ -5,7 +5,7 @@ import { ItemSchema, type Category, type Item } from './schema.js';
 
 export const MAX_BYTES = 1_000_000;
 export const MAX_ROWS = 2_000;
-export const MAX_NAME_LENGTH = 80;
+const MAX_NAME_LENGTH = 80;
 const BYTE_ORDER_MARK = String.fromCharCode(0xfeff);
 
 export interface RowIssue {

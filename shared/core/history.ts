@@ -23,7 +23,7 @@ export interface DailySale {
 }
 
 /** Days of history needed before history replaces the sheet's sales column. */
-export const MIN_HISTORY_DAYS = 3;
+const MIN_HISTORY_DAYS = 3;
 const VELOCITY_WINDOW = 14;
 
 export const itemKey = (name: string) => name.trim().toLowerCase();
