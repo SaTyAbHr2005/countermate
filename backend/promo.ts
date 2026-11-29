@@ -5,8 +5,8 @@ import {
   templateResponse,
   type PromoRequest,
   type PromoResponse,
-} from '../src/core/promo';
-import type { Lang } from '../src/core/schema';
+} from '../shared/core/promo';
+import type { Lang } from '../shared/core/schema';
 import { GeminiError, generateJson } from './gemini';
 import { isJson, json, readJson } from './http';
 import { clientKey, createRateLimiter, type RateLimiter } from './rateLimit';

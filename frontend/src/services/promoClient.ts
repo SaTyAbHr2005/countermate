@@ -1,4 +1,4 @@
-import { templateResponse, type PromoRequest, type PromoResponse } from '../core/promo';
+import { templateResponse, type PromoRequest, type PromoResponse } from '../../../shared/core/promo';
 
 export interface PromoClientOptions {
   fetchImpl?: typeof fetch;

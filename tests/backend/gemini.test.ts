@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { GeminiError, generateJson } from '../../server/gemini';
+import { GeminiError, generateJson } from '../../backend/gemini';
 
 const base = {
   apiKey: 'k',

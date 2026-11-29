@@ -1,6 +1,6 @@
-import type { Item } from '../../src/core/schema';
-import { summarize, triageAll, triageItem, type Lane } from '../../src/core/triage';
-import { loadSampleShop } from '../../src/data/sampleShops';
+import type { Item } from '../../shared/core/schema';
+import { summarize, triageAll, triageItem, type Lane } from '../../shared/core/triage';
+import { loadSampleShop } from '../../shared/data/sampleShops';
 
 const TODAY = '2026-11-29';
 const ctx = { today: TODAY, defaultLeadDays: 2 };

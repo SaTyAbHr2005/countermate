@@ -1,4 +1,4 @@
-import { addDays, daysBetween, parseDate, todayIso } from '../../src/core/dates';
+import { addDays, daysBetween, parseDate, todayIso } from '../../shared/core/dates';
 
 describe('parseDate', () => {
   it.each([

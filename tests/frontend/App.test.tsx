@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { axe } from 'vitest-axe';
-import { App } from '../../src/ui/App';
+import { App } from '../../frontend/src/ui/App';
 
 describe('App', () => {
   it('renders the main heading', () => {

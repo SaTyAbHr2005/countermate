@@ -1,7 +1,7 @@
 import type { Db } from 'mongodb';
 import { z } from 'zod';
-import { addDays, todayIso } from '../src/core/dates';
-import { ItemSchema, ShopSchema } from '../src/core/schema';
+import { addDays, todayIso } from '../shared/core/dates';
+import { ItemSchema, ShopSchema } from '../shared/core/schema';
 import {
   clearedCookie,
   createSession,

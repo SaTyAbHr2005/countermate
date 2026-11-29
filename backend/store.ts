@@ -1,5 +1,5 @@
 import { ObjectId, type Db } from 'mongodb';
-import type { Item, Shop } from '../src/core/schema';
+import type { Item, Shop } from '../shared/core/schema';
 import { COLLECTIONS } from './db';
 
 /**

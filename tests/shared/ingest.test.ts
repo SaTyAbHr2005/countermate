@@ -1,5 +1,5 @@
-import { itemsToCsv, MAX_ROWS, parseInventoryCsv } from '../../src/core/ingest';
-import { ItemSchema } from '../../src/core/schema';
+import { itemsToCsv, MAX_ROWS, parseInventoryCsv } from '../../shared/core/ingest';
+import { ItemSchema } from '../../shared/core/schema';
 
 const HEADER = 'Item Name,Qty,MRP,Cost Price,Expiry,Sold last 7 days,Category';
 

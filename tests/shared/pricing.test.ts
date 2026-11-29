@@ -4,10 +4,10 @@ import {
   discountForDaysLeft,
   findBundlePartner,
   friendlyPrice,
-} from '../../src/core/pricing';
-import type { Item } from '../../src/core/schema';
-import { triageAll } from '../../src/core/triage';
-import { loadSampleShop } from '../../src/data/sampleShops';
+} from '../../shared/core/pricing';
+import type { Item } from '../../shared/core/schema';
+import { triageAll } from '../../shared/core/triage';
+import { loadSampleShop } from '../../shared/data/sampleShops';
 
 const item = (over: Partial<Item>): Item => ({
   id: 'x',

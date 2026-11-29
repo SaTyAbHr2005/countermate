@@ -1,5 +1,5 @@
-import type { PromoRequest } from '../../src/core/promo';
-import { requestPromos } from '../../src/services/promoClient';
+import type { PromoRequest } from '../../shared/core/promo';
+import { requestPromos } from '../../frontend/src/services/promoClient';
 
 const req: PromoRequest = {
   shop: { name: 'Sweet Crumb Bakery', locality: 'Station Road' },

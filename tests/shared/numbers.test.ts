@@ -1,4 +1,4 @@
-import { parseAmount, parseQuantity } from '../../src/core/numbers';
+import { parseAmount, parseQuantity } from '../../shared/core/numbers';
 
 describe('parseAmount', () => {
   it.each([

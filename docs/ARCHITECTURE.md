@@ -72,15 +72,25 @@ Triage and pricing run in the browser as pure functions. The model writes words 
 ## Folder layout
 
 ```
-api/                 thin Vercel adapters (promo.ts, extract.ts, health.ts)
-server/              request handlers, Gemini client, rate limiter, prompts
-src/core/            types, schema, csv, normalize, dates, triage, pricing,
-                     bundles, whatsapp, templates, brief
-src/ui/              components, screens, hooks, styles
-src/data/            sample shops (grocery, bakery, pharmacy) as small CSVs
-tests/               mirrors src/core and server; component and a11y tests
+api/                 Vercel entry points, one small file per route
+backend/             request handlers, sign-in and sessions, MongoDB access,
+                     Gemini client, rate limiting, shared HTTP helpers
+frontend/            the React app
+  index.html
+  public/            static files (favicon)
+  src/ui/            screens, components and styles
+  src/services/      browser clients for the API
+shared/              code both sides import
+  core/              schema, dates, numbers, ingest, triage, pricing, offers,
+                     history, promo contract, WhatsApp links, templates
+  data/              demo shops and their 30-day history
+tests/               backend/, frontend/, shared/ mirror the folders above;
+                     helpers/ holds the in-memory MongoDB fake
+docs/                ARCHITECTURE.md
 .github/workflows/   ci.yml
 ```
+
+`frontend/` never imports from `backend/`, and `backend/` never imports from `frontend/`; both depend only on `shared/`.
 
 ## Data model
 

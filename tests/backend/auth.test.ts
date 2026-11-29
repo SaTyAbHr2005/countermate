@@ -6,7 +6,7 @@ import {
   SESSION_COOKIE,
   sessionCookie,
   verifyGoogleCredential,
-} from '../../server/auth';
+} from '../../backend/auth';
 
 const SECRET = 'x'.repeat(48);
 const CLIENT_ID = 'client-123.apps.googleusercontent.com';

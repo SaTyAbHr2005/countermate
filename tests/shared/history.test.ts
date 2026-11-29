@@ -5,10 +5,10 @@ import {
   summarizePromotions,
   velocityFromHistory,
   type Snapshot,
-} from '../../src/core/history';
-import type { Item } from '../../src/core/schema';
-import { triageAll } from '../../src/core/triage';
-import { sampleHistory } from '../../src/data/sampleHistory';
+} from '../../shared/core/history';
+import type { Item } from '../../shared/core/schema';
+import { triageAll } from '../../shared/core/triage';
+import { sampleHistory } from '../../shared/data/sampleHistory';
 
 const item = (name: string, qty: number): Item => ({
   id: name,

@@ -1,7 +1,7 @@
-import { buildPromoOffers } from '../../src/core/offers';
-import { PromoRequestSchema } from '../../src/core/promo';
-import { triageAll } from '../../src/core/triage';
-import { loadSampleShop } from '../../src/data/sampleShops';
+import { buildPromoOffers } from '../../shared/core/offers';
+import { PromoRequestSchema } from '../../shared/core/promo';
+import { triageAll } from '../../shared/core/triage';
+import { loadSampleShop } from '../../shared/data/sampleShops';
 
 const TODAY = '2026-11-29';
 

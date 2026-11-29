@@ -1,16 +1,18 @@
 /// <reference types="vitest/config" />
+import { resolve } from 'node:path';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 
+/** The repository root; the web app itself lives in /frontend. */
+const ROOT = resolve(import.meta.dirname);
+
 /** Routes served by the files in /api, exactly as Vercel deploys them. */
-const API_ROUTES: Record<string, string> = {
-  '/api/promo': '/api/promo.ts',
-  '/api/health': '/api/health.ts',
-  '/api/auth': '/api/auth.ts',
-  '/api/shop': '/api/shop.ts',
-  '/api/snapshots': '/api/snapshots.ts',
-  '/api/promotions': '/api/promotions.ts',
-};
+const API_ROUTES: Record<string, string> = Object.fromEntries(
+  ['promo', 'health', 'auth', 'shop', 'snapshots', 'promotions'].map((name) => [
+    `/api/${name}`,
+    resolve(ROOT, 'api', `${name}.ts`),
+  ]),
+);
 
 /**
  * Serves /api/* during `npm run dev` with the same handlers Vercel runs, so the
@@ -60,20 +62,23 @@ function localApi(): Plugin {
 export default defineConfig(({ mode }) => {
   // Make server-only settings from a local .env visible to the API handlers.
   // None of these prefixes start with VITE_, so none reach the browser bundle.
-  const env = loadEnv(mode, process.cwd(), ['GEMINI_', 'MONGODB_', 'GOOGLE_', 'SESSION_']);
+  const env = loadEnv(mode, ROOT, ['GEMINI_', 'MONGODB_', 'GOOGLE_', 'SESSION_']);
   for (const [key, value] of Object.entries(env)) if (value) process.env[key] = value;
 
   return {
+    root: resolve(ROOT, 'frontend'),
+    envDir: ROOT,
     plugins: [react(), localApi()],
-    build: { target: 'es2022' },
+    build: { target: 'es2022', outDir: resolve(ROOT, 'dist'), emptyOutDir: true },
     test: {
+      root: ROOT,
       globals: true,
       environment: 'jsdom',
       setupFiles: ['./tests/setup.ts'],
       include: ['tests/**/*.test.{ts,tsx}'],
       coverage: {
         provider: 'v8',
-        include: ['src/core/**', 'src/services/**', 'server/**'],
+        include: ['shared/core/**', 'frontend/src/services/**', 'backend/**'],
         reporter: ['text', 'html', 'lcov'],
       },
     },

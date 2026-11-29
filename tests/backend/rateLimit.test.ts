@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { clientKey, createRateLimiter, MAX_TRACKED_KEYS } from '../../server/rateLimit';
+import { clientKey, createRateLimiter, MAX_TRACKED_KEYS } from '../../backend/rateLimit';
 
 describe('createRateLimiter', () => {
   it('allows up to the limit per window, then resets', () => {

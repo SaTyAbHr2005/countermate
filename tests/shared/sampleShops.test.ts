@@ -1,5 +1,5 @@
-import { ItemSchema, ShopSchema } from '../../src/core/schema';
-import { loadSampleShop, SAMPLE_SHOP_IDS } from '../../src/data/sampleShops';
+import { ItemSchema, ShopSchema } from '../../shared/core/schema';
+import { loadSampleShop, SAMPLE_SHOP_IDS } from '../../shared/data/sampleShops';
 
 describe('sample shops', () => {
   it.each(SAMPLE_SHOP_IDS)('%s is valid data', (id) => {

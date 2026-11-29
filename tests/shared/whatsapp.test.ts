@@ -3,7 +3,7 @@ import {
   MAX_MESSAGE_LENGTH,
   normalizeIndianMobile,
   whatsappLink,
-} from '../../src/core/whatsapp';
+} from '../../shared/core/whatsapp';
 
 describe('normalizeIndianMobile', () => {
   it.each([

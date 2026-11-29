@@ -1,4 +1,4 @@
-import { handlePromo, productionDeps } from '../server/promo';
+import { handlePromo, productionDeps } from '../backend/promo';
 
 export function POST(request: Request): Promise<Response> {
   return handlePromo(request, productionDeps());

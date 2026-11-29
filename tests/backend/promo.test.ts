@@ -1,7 +1,7 @@
 // @vitest-environment node
-import { handlePromo, MAX_BODY_BYTES, type PromoDeps } from '../../server/promo';
-import { createRateLimiter } from '../../server/rateLimit';
-import type { PromoRequest, PromoResponse } from '../../src/core/promo';
+import { handlePromo, MAX_BODY_BYTES, type PromoDeps } from '../../backend/promo';
+import { createRateLimiter } from '../../backend/rateLimit';
+import type { PromoRequest, PromoResponse } from '../../shared/core/promo';
 
 const validBody: PromoRequest = {
   shop: { name: 'Laxmi General Store', locality: 'Sector 14 market' },

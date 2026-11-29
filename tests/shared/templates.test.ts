@@ -4,7 +4,7 @@ import {
   reserveMessage,
   rupees,
   supplierOrderMessage,
-} from '../../src/core/templates';
+} from '../../shared/core/templates';
 
 const shop = { shopName: 'Laxmi General Store', locality: 'Sector 14 market' };
 const clearance = {

@@ -1,4 +1,4 @@
-import { amountsIn, isTrustworthyCopy, type PromoOffer } from '../../src/core/promo';
+import { amountsIn, isTrustworthyCopy, type PromoOffer } from '../../shared/core/promo';
 
 const offer: PromoOffer = {
   kind: 'clearance',

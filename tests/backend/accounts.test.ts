@@ -7,9 +7,9 @@ import {
   MAX_PROMOTIONS_PER_DAY,
   MAX_QUERY_DAYS,
   type AccountDeps,
-} from '../../server/accounts';
-import { createRateLimiter } from '../../server/rateLimit';
-import { loadSampleShop } from '../../src/data/sampleShops';
+} from '../../backend/accounts';
+import { createRateLimiter } from '../../backend/rateLimit';
+import { loadSampleShop } from '../../shared/data/sampleShops';
 import { fakeDb } from '../helpers/fakeDb';
 
 const ORIGIN = 'http://localhost';

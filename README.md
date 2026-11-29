@@ -34,9 +34,20 @@ Without the Gemini values the app uses built-in message templates. Without the d
 | `npm run typecheck` | TypeScript in strict mode |
 | `npm run build` | Production build into `dist/` |
 
+## Project layout
+
+```
+api/        Vercel entry points (one small file per route)
+backend/    API handlers, sign-in, MongoDB access, Gemini client
+frontend/   React app (index.html, public/, src/)
+shared/     triage, pricing and other logic used by both sides, plus demo data
+tests/      backend/, frontend/ and shared/ tests
+docs/       architecture notes
+```
+
 ## Design
 
-See [ARCHITECTURE.md](ARCHITECTURE.md) for the system design, triage rules, edge cases and security model, and [SECURITY.md](SECURITY.md) for how data is handled and how to report a problem.
+See [ARCHITECTURE.md](docs/ARCHITECTURE.md) for the system design, triage rules, edge cases and security model, and [SECURITY.md](SECURITY.md) for how data is handled and how to report a problem.
 
 ## License
 

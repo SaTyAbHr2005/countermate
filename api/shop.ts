@@ -1,5 +1,5 @@
-import { handleShop } from '../server/accounts';
-import { productionAccountDeps } from '../server/accountDeps';
+import { handleShop } from '../backend/accounts';
+import { productionAccountDeps } from '../backend/accountDeps';
 
 const handle = (request: Request) => handleShop(request, productionAccountDeps());
 
