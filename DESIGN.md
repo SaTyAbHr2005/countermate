@@ -72,6 +72,27 @@ Strategy: **full palette with named roles**. The paper stocks are the palette; i
 
 Why it fits: these are the colours a market printer actually stocks, so the app feels local without a single flag, rangoli or temple motif. Each lane is identifiable by colour alone and by its printed label, so colour is never the only signal.
 
+### Light and dark themes
+
+Light is the default, because the app is used at a bright counter. A toggle in the top bar (sun and moon icon, labelled "Light" or "Dark" for screen readers) switches to dark for evening use. The first visit follows the phone's own setting; after that, the owner's choice is remembered on the device. The story page keeps its press-blue sections in both themes.
+
+**Rule: slips stay paper in the dark.** The paper stocks are physical objects, so they keep their colour (slightly dimmed) and their dark ink in both themes; the meaning of each colour never changes. Only the ground, text and chrome switch.
+
+| Token | Light | Dark | Dark contrast |
+|---|---|---|---|
+| `--paper` (ground) | `#F4F5F1` | `#10162B` | |
+| `--sheet` (raised) | `#FFFFFF` | `#1A2246` | |
+| `--ink` (text) | `#16203A` | `#E8EAF2` | 14.9:1 on ground |
+| `--ink-soft` | `#4A5470` | `#A9B0C6` | 8.3:1 on ground |
+| `--press` (primary button) | `#1C2B66`, white text | `#9DB0FF`, `#10162B` text | 8.6:1 |
+| `--stamp` as text | `#C8321E` | `#FF7A66` | 7.0:1 on ground |
+| `--rule` | `#D5D8CF` | `#2E3860` | decorative |
+| `--ok` / `--warn` / `--error` | as above | `#5FD39A` / `#F0B44C` / `#FF8A80` | 9.6 / 9.7 / 7.9:1 |
+| `--focus` | `#2A3F8F` | `#9DB0FF` | 8.6:1 |
+| Canary / mint / rose / sky / buff / white slips | as above | `#E9C443` / `#94CDAE` / `#E59DAF` / `#A0BEDD` / `#D3C49E` / `#E3E6EE` | `--slip-ink #16203A` on each: 9.6 / 8.9 / 7.5 / 8.4 / 9.3 / 12.9:1 |
+
+Implementation: tokens live on `:root` and are redefined under `[data-theme="dark"]`; an inline script in `index.html` sets the attribute before first paint so there is no flash. Slips use a separate `--slip-ink` token that stays dark in both themes.
+
 ## 4. Typography
 
 One family across every script, so switching the interface to Hindi or Tamil keeps the same voice.
@@ -119,7 +140,7 @@ Creative text technique per section (story page):
 
 ### App (`/app`)
 
-- **Top bar:** shop name and locality, language switcher (globe icon plus the current language name in its own script), Sign in or the account menu. On phones the top bar collapses to shop name plus a menu.
+- **Top bar:** shop name and locality, language switcher (globe icon plus the current language name in its own script), light or dark toggle, Sign in or the account menu. On phones the top bar collapses to shop name plus a menu.
 - **Today strip:** the money-at-risk figure in stamp red, then up to three "Do this now" cards, each a coloured slip with one big button.
 - **The board:** one row per lane in urgency order. Desktop: lanes as columns of slips. Phone: lanes as stacked sections with a count badge, each opening to a vertical list of slips. Empty lanes collapse into a single "Nothing here today" line.
 - **A slip:** item name, the single most important number (offer price, reorder quantity or days left) in large type, one-line reason, one primary button ("Make offer", "Reorder", "Return list", "Remove from shelf").
