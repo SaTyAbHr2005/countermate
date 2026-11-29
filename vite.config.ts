@@ -8,7 +8,7 @@ const ROOT = resolve(import.meta.dirname);
 
 /** Routes served by the files in /api, exactly as Vercel deploys them. */
 const API_ROUTES: Record<string, string> = Object.fromEntries(
-  ['promo', 'health', 'auth', 'shop', 'snapshots', 'promotions'].map((name) => [
+  ['promo', 'health', 'auth', 'shop', 'snapshots', 'promotions', 'assistant'].map((name) => [
     `/api/${name}`,
     resolve(ROOT, 'api', `${name}.ts`),
   ]),

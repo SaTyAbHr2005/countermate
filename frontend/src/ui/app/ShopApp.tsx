@@ -12,6 +12,7 @@ import { useTheme } from '../prefs';
 import { navigate } from '../router';
 import { AddStock } from './AddStock';
 import { ItemSheet } from './ItemSheet';
+import { Assistant, buildContext } from './Assistant';
 import { History } from './History';
 import { ShopDetails } from './ShopDetails';
 import { useAccount, useHistory } from './useAccount';
@@ -171,6 +172,10 @@ export function ShopApp({ onLang }: ShopAppProps) {
   };
 
   const d = shop.derived;
+  const riskByLane: Partial<Record<Lane, number>> = {};
+  for (const r of d?.results ?? []) {
+    if (r.moneyAtRisk > 0) riskByLane[r.lane] = (riskByLane[r.lane] ?? 0) + r.moneyAtRisk;
+  }
   const risk = useCountUp(Math.round(d?.summary.moneyAtRisk ?? 0));
   const current = d && openItem ? d.results.find((r) => r.item.id === openItem.id) : undefined;
 
@@ -217,7 +222,7 @@ export function ShopApp({ onLang }: ShopAppProps) {
               </option>
             ))}
           </select>
-          {hist.data && (
+          {d && (
             <button
               type="button"
               className="btn btn-ghost btn-icon"
@@ -454,6 +459,7 @@ export function ShopApp({ onLang }: ShopAppProps) {
       </Sheet>
 
       <Sheet open={viewingHistory} onClose={() => setViewingHistory(false)} title={t.history}>
+        {!hist.data && d && <History snapshots={[]} promotions={[]} riskByLane={riskByLane} />}
         {shop.demoId && <p className="src-note">{t.demoHistory}</p>}
         {hist.error && (
           <p className="notice" data-tone="error">
@@ -464,6 +470,7 @@ export function ShopApp({ onLang }: ShopAppProps) {
           <History
             snapshots={hist.data.snapshots}
             promotions={hist.data.promotions}
+            riskByLane={riskByLane}
             onSold={
               hist.data.own
                 ? (id, sold) =>
@@ -538,6 +545,14 @@ export function ShopApp({ onLang }: ShopAppProps) {
           </>
         )}
       </Sheet>
+
+      {d && shop.shop && (
+        <Assistant
+          build={(q, language) =>
+            buildContext(q, language, shop.shop!, d.results, d.summary, d.offers, hist.data)
+          }
+        />
+      )}
 
       <p className="toast" role="status">
         {toast}

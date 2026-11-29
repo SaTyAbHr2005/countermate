@@ -8,7 +8,7 @@ import { bundleMessage, clearanceMessage } from './templates.js';
  */
 
 // Built from escapes so no invisible character ends up in the source.
-const SAFE_TEXT = new RegExp(
+export const SAFE_TEXT = new RegExp(
   String.raw`^[^<>\p{Cc}\p{Co}\p{Cs}\p{Cn}\u200B\u202A-\u202E\u2066-\u2069\uFEFF]*$`,
   'u',
 );

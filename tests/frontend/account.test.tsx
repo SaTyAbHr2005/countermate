@@ -75,7 +75,7 @@ describe('sign-in and history in the app', () => {
     vi.stubGlobal('fetch', respond({ 'GET /api/auth': { signedIn: false, googleClientId: null } }));
     history.replaceState(null, '', '/app?demo=kirana');
     const { container } = render(<App />);
-    await userEvent.click(screen.getByRole('button', { name: 'History' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Dashboard' }));
     expect(screen.getByRole('heading', { name: 'Sales, last 14 days' })).toBeInTheDocument();
     expect(screen.getByText(/recovered from 4 offers/)).toBeInTheDocument();
     expect((await axe(container)).violations).toHaveLength(0);

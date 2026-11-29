@@ -983,6 +983,154 @@ textarea {
   min-height: 48px;
 }
 
+/* ---------- Dashboard charts ---------- */
+.charts {
+  display: grid;
+  gap: 20px;
+}
+.chart {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+.chart figcaption {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 0.9rem;
+  font-weight: 650;
+  color: var(--ink-soft);
+}
+.chart figcaption strong {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+.chart svg {
+  width: 100%;
+  height: 120px;
+}
+.chart-area {
+  fill: color-mix(in srgb, var(--press) 16%, transparent);
+}
+.chart-line {
+  fill: none;
+  stroke: var(--press);
+  stroke-width: 2.5;
+}
+.chart-bar {
+  fill: var(--press);
+}
+.chart-axis {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+}
+.risk-bars {
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.risk-bars li {
+  display: grid;
+  grid-template-columns: minmax(0, 8rem) 1fr auto;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.9rem;
+}
+.risk-bar-track {
+  height: 14px;
+  border-radius: 3px;
+  background: var(--rule);
+  overflow: hidden;
+}
+.risk-bar-fill {
+  display: block;
+  height: 100%;
+}
+.risk-bar-value {
+  font-weight: 700;
+}
+
+/* ---------- Assistant ---------- */
+.ask-fab {
+  position: fixed;
+  right: 16px;
+  bottom: calc(84px + env(safe-area-inset-bottom));
+  z-index: 16;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--stamp);
+  color: #fff;
+  font-weight: 700;
+  box-shadow: var(--shadow-lift);
+  cursor: pointer;
+}
+@media (min-width: 900px) {
+  .ask-fab {
+    bottom: 24px;
+    right: 24px;
+  }
+}
+.chat {
+  display: grid;
+  gap: 14px;
+}
+.chat-turn {
+  display: grid;
+  gap: 8px;
+}
+.chat-q {
+  justify-self: end;
+  max-width: 85%;
+  padding: 10px 14px;
+  border-radius: 12px 12px 2px 12px;
+  background: var(--press);
+  color: var(--on-press);
+}
+.chat-a {
+  display: grid;
+  gap: 6px;
+  max-width: 92%;
+  padding: 12px 14px;
+  border-radius: 12px 12px 12px 2px;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+}
+.chat-a[data-source='refusal'] {
+  background: color-mix(in srgb, var(--stock-canary) 30%, var(--sheet));
+}
+.chat-form {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  gap: 8px;
+  padding-top: 8px;
+  background: var(--sheet);
+}
+.chat-form input {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--tap);
+  padding: 0 12px;
+  border: 1.5px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+
 /* ---------- Empty state ---------- */
 .empty {
   display: grid;

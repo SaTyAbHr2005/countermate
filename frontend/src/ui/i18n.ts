@@ -77,7 +77,10 @@ const en = {
   noOffer: 'No discount makes sense for this item: the price is already at or below cost.',
   itemsFound: 'items ready',
   readError: 'That file could not be read. Save it as CSV and try again.',
-  history: 'History',
+  history: 'Dashboard',
+  chartStock: 'Stock value, last 30 days',
+  chartSold: 'Units sold per day',
+  chartRisk: 'Money at risk today',
   historyEmpty:
     'History starts after your second day. Sign in and update your stock each day, and sales speed and trends will appear here.',
   historyOffers: 'What your offers brought back',
@@ -211,7 +214,10 @@ const hi: Strings = {
   noOffer: 'इस आइटम पर छूट ठीक नहीं: दाम पहले से ख़रीद दाम के बराबर या कम है।',
   itemsFound: 'आइटम तैयार',
   readError: 'यह फ़ाइल पढ़ी नहीं जा सकी। CSV में सेव करके फिर कोशिश करें।',
-  history: 'हिसाब',
+  history: 'डैशबोर्ड',
+  chartStock: 'स्टॉक की कीमत, पिछले 30 दिन',
+  chartSold: 'रोज़ बिके नग',
+  chartRisk: 'आज दाँव पर पैसा',
   historyEmpty:
     'दूसरे दिन से हिसाब दिखेगा। साइन इन करें और रोज़ स्टॉक अपडेट करें, फिर बिक्री की रफ़्तार और रुझान यहाँ दिखेंगे।',
   historyOffers: 'आपके ऑफ़र से कितना वापस आया',

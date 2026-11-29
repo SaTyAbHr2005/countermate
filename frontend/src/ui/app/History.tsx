@@ -11,7 +11,9 @@ import {
 } from '../../../../shared/core/history';
 import { rupees } from '../../../../shared/core/templates';
 import type { PromotionRecord } from '../../services/accountClient';
+import type { Lane } from '../../../../shared/core/triage';
 import { useT } from '../i18n';
+import { DailySalesChart, RiskByLane, StockValueChart } from './Charts';
 
 /** Last 14 days of sales as a small line; the numbers are also given as text. */
 function Sparkline({ days }: { days: DailySale[] }) {
@@ -39,9 +41,11 @@ interface HistoryProps {
   promotions: (PromotionOutcome & Partial<PromotionRecord>)[];
   /** Present when the promotions belong to a signed-in shop and can be updated. */
   onSold?: (id: string, sold: number) => Promise<void>;
+  /** Today's money at risk per lane, from the live board. */
+  riskByLane: Partial<Record<Lane, number>>;
 }
 
-export function History({ snapshots, promotions, onSold }: HistoryProps) {
+export function History({ snapshots, promotions, onSold, riskByLane }: HistoryProps) {
   const t = useT();
   const summary = summarizePromotions(promotions);
 
@@ -61,12 +65,23 @@ export function History({ snapshots, promotions, onSold }: HistoryProps) {
       .slice(0, 15);
   }, [snapshots]);
 
+  const risk = <RiskByLane byLane={riskByLane} title={t.chartRisk} />;
   if (snapshots.length < 2) {
-    return <p>{t.historyEmpty}</p>;
+    return (
+      <>
+        {risk}
+        <p>{t.historyEmpty}</p>
+      </>
+    );
   }
 
   return (
     <>
+      <div className="charts">
+        <StockValueChart snapshots={snapshots} title={t.chartStock} />
+        <DailySalesChart snapshots={snapshots} title={t.chartSold} />
+        {risk}
+      </div>
       <section aria-labelledby="h-offers" className="hist-block">
         <h3 id="h-offers">{t.historyOffers}</h3>
         {summary.sent === 0 ? (
