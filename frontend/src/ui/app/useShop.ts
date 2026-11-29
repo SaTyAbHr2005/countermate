@@ -1,0 +1,114 @@
+import { useCallback, useMemo, useState } from 'react';
+import { z } from 'zod';
+import { todayIso } from '../../../../shared/core/dates';
+import { ItemSchema, ShopSchema, type Item, type Shop } from '../../../../shared/core/schema';
+import { summarize, triageAll } from '../../../../shared/core/triage';
+import { buildPromoOffers } from '../../../../shared/core/offers';
+import {
+  loadSampleShop,
+  SAMPLE_SHOP_IDS,
+  type SampleShopId,
+} from '../../../../shared/data/sampleShops';
+import { readPref, writePref } from '../prefs';
+
+const STORE_KEY = 'cm-shop';
+const Saved = z.object({ shop: ShopSchema, items: z.array(ItemSchema).max(2000) });
+type ShopState = z.infer<typeof Saved>;
+
+export const BLANK_SHOP: Shop = {
+  name: 'My shop',
+  locality: '',
+  language: 'en',
+  defaultLeadDays: 2,
+};
+
+function isSample(id: string | null): id is SampleShopId {
+  return SAMPLE_SHOP_IDS.includes(id as SampleShopId);
+}
+
+/** ?demo=kirana opens a demo shop; otherwise whatever this device saved last. */
+function initialState(): ShopState | null {
+  const demo = new URLSearchParams(location.search).get('demo');
+  if (isSample(demo)) return loadSampleShop(demo);
+  const raw = readPref(STORE_KEY);
+  if (!raw) return null;
+  try {
+    const parsed = Saved.safeParse(JSON.parse(raw));
+    return parsed.success ? parsed.data : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The shop on this device: its profile, today's stock and the triage that
+ * follows from it. Everything is computed in the browser, so the board keeps
+ * working offline.
+ */
+export function useShop() {
+  const [state, setState] = useState<ShopState | null>(initialState);
+
+  const save = useCallback((next: ShopState | null) => {
+    setState(next);
+    writePref(STORE_KEY, next ? JSON.stringify(next) : null);
+  }, []);
+
+  const loadDemo = useCallback(
+    (id: SampleShopId) => {
+      save(loadSampleShop(id));
+      history.replaceState(null, '', `/app?demo=${id}`);
+    },
+    [save],
+  );
+
+  const setItems = useCallback(
+    (items: Item[]) => {
+      save({ shop: state?.shop ?? BLANK_SHOP, items });
+      history.replaceState(null, '', '/app');
+    },
+    [save, state],
+  );
+
+  const updateShop = useCallback(
+    (patch: Partial<Shop>) => {
+      if (!state) return;
+      const shop = ShopSchema.safeParse({ ...state.shop, ...patch });
+      if (shop.success) save({ ...state, shop: shop.data });
+    },
+    [save, state],
+  );
+
+  const removeItem = useCallback(
+    (id: string) => {
+      if (state) save({ ...state, items: state.items.filter((i) => i.id !== id) });
+    },
+    [save, state],
+  );
+
+  const clear = useCallback(() => {
+    save(null);
+    history.replaceState(null, '', '/app');
+  }, [save]);
+
+  const today = todayIso();
+  const derived = useMemo(() => {
+    if (!state) return null;
+    const results = triageAll(state.items, {
+      today,
+      defaultLeadDays: state.shop.defaultLeadDays,
+    });
+    const offers = new Map(buildPromoOffers(results).map((o) => [o.id, o]));
+    return { results, summary: summarize(results), offers };
+  }, [state, today]);
+
+  return {
+    shop: state?.shop ?? null,
+    items: state?.items ?? [],
+    derived,
+    loadDemo,
+    setItems,
+    updateShop,
+    removeItem,
+    clear,
+  };
+}
