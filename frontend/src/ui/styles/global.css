@@ -290,6 +290,23 @@ textarea {
   padding: 0 8px;
 }
 
+/* Phones: shop name on its own row, tools underneath. */
+@media (max-width: 599px) {
+  .topbar-in {
+    flex-wrap: wrap;
+    gap: 4px 2px;
+  }
+  .topbar .btn-ghost:not(.btn-icon) {
+    padding: 0 10px;
+  }
+  .brand {
+    flex-basis: 100%;
+  }
+  .topbar select {
+    margin-right: auto;
+  }
+}
+
 /* ---------- App layout ---------- */
 .wrap {
   max-width: var(--max);
