@@ -96,7 +96,7 @@ More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Design system: [DESIG
 | **Code quality** | TypeScript strict mode. Pure business logic in `shared/core`, thin API handlers in `backend/`, one small file per route in `api/`. ESLint (including jsx-a11y) and Prettier |
 | **Security** | See the list below |
 | **Efficiency** | Triage runs in the browser. Three.js, GSAP and Lenis load only on the story page, after first paint, and the 3D pauses off screen. Fonts are self-hosted and load per script. The API is serverless with short timeouts |
-| **Testing** | 254 Vitest tests: triage, pricing, ingest, history, templates, assistant guardrails, every API handler, sign-in, and UI flows with axe accessibility checks. CI runs lint, typecheck, coverage, build and `npm audit` on every push |
+| **Testing** | 269 Vitest tests: triage, pricing, ingest, history, templates, assistant guardrails, every API handler, sign-in, data deletion, and UI flows with axe accessibility checks. About 92% statement coverage, with minimum coverage levels that fail CI if it drops. CI runs lint, typecheck, coverage, build and `npm audit` on every push |
 | **Accessibility** | WCAG 2.2 AA contrast in both themes, labelled controls, full keyboard use, focus moved on page and step changes, `aria-live` updates, 44 to 48 px touch targets, `prefers-reduced-motion`, and an interface in English and Hindi |
 
 **Security details:**
@@ -107,6 +107,7 @@ More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Design system: [DESIG
 - Google sign-in uses the redirect flow with `state` and `nonce` checks.
 - Sessions use an HttpOnly, SameSite cookie, with an Origin check against CSRF.
 - Every database query is scoped to the signed-in shop.
+- A signed-in owner can erase all of their shop's data from the app in one step.
 - AI output is never trusted unchecked.
 - Spreadsheet exports neutralise formulas.
 - Secrets live only in environment variables.

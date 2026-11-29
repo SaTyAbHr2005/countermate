@@ -1,5 +1,8 @@
 import { z } from 'zod';
 
+// No eval-based fast path: the site's CSP forbids eval, and skipping zod's probe keeps the console clean.
+z.config({ jitless: true });
+
 export const CATEGORIES = [
   'grocery',
   'bakery',

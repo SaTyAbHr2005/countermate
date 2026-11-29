@@ -258,7 +258,7 @@
 }
 .s-step-2,
 .s-step-3 {
-  opacity: 0.25;
+  opacity: 0.45; /* dimmed but still 3:1 for large text */
 }
 
 /* ---------- Five problems ---------- */

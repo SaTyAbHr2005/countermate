@@ -6,6 +6,7 @@ import { summarize, triageAll } from '../../shared/core/triage';
 import { loadSampleShop } from '../../shared/data/sampleShops';
 import { AccountSheet } from '../../frontend/src/ui/app/AccountSheet';
 import { Board, Today } from '../../frontend/src/ui/app/Board';
+import { Sheet } from '../../frontend/src/ui/app/Sheet';
 import { TopBar } from '../../frontend/src/ui/app/TopBar';
 import { useToast } from '../../frontend/src/ui/app/useToast';
 
@@ -118,5 +119,25 @@ describe('useToast', () => {
     act(() => vi.advanceTimersByTime(1000));
     expect(result.current[0]).toBe('');
     vi.useRealTimers();
+  });
+});
+
+describe('Sheet', () => {
+  it('names each stacked sheet by its own title', () => {
+    render(
+      <>
+        <Sheet open onClose={vi.fn()} title="Dashboard">
+          <p>Sales</p>
+        </Sheet>
+        <Sheet open onClose={vi.fn()} title="Sign in">
+          <p>Google</p>
+        </Sheet>
+      </>,
+    );
+    const [first, second] = document.querySelectorAll('dialog');
+    const label = (d: Element | undefined) =>
+      document.getElementById(d!.getAttribute('aria-labelledby')!)?.textContent;
+    expect(label(first)).toBe('Dashboard');
+    expect(label(second)).toBe('Sign in');
   });
 });

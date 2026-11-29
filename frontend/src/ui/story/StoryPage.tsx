@@ -290,8 +290,8 @@ export default function StoryPage() {
         },
       });
       count
-        .to('.s-step-1', { opacity: 0.25, duration: 0.3 })
-        .fromTo('.s-step-2', { opacity: 0.25 }, { opacity: 1, duration: 0.3 }, '<')
+        .to('.s-step-1', { opacity: 0.45, duration: 0.3 })
+        .fromTo('.s-step-2', { opacity: 0.45 }, { opacity: 1, duration: 0.3 }, '<')
         .to('.s-hand', { opacity: 0, filter: 'blur(4px)', stagger: 0.05, duration: 0.4 }, '<')
         .fromTo(
           '.s-typed',
@@ -299,8 +299,8 @@ export default function StoryPage() {
           { opacity: 1, x: 0, stagger: 0.05, duration: 0.4 },
           '<0.1',
         )
-        .to('.s-step-2', { opacity: 0.25, duration: 0.3 })
-        .fromTo('.s-step-3', { opacity: 0.25 }, { opacity: 1, duration: 0.3 }, '<')
+        .to('.s-step-2', { opacity: 0.45, duration: 0.3 })
+        .fromTo('.s-step-3', { opacity: 0.45 }, { opacity: 1, duration: 0.3 }, '<')
         .to('.s-register', { rotateX: 0, rotateZ: 0, duration: 0.5 }, '<')
         .fromTo(
           '.s-row',

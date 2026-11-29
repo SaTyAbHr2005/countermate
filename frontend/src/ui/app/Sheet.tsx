@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 import { useT } from '../i18n';
 
@@ -16,6 +16,8 @@ interface SheetProps {
 export function Sheet({ open, onClose, title, children }: SheetProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const pressedBackdrop = useRef(false);
+  // Sheets can stack (account over dashboard), so each needs its own title id.
+  const titleId = useId();
   const t = useT();
 
   useEffect(() => {
@@ -37,7 +39,7 @@ export function Sheet({ open, onClose, title, children }: SheetProps) {
     <dialog
       ref={ref}
       className="sheet"
-      aria-labelledby="sheet-title"
+      aria-labelledby={titleId}
       onClose={onClose}
       onMouseDown={(e) => {
         pressedBackdrop.current = e.target === ref.current;
@@ -49,7 +51,7 @@ export function Sheet({ open, onClose, title, children }: SheetProps) {
       {open && (
         <div className="sheet-in">
           <div className="sheet-top">
-            <h2 id="sheet-title">{title}</h2>
+            <h2 id={titleId}>{title}</h2>
             <button type="button" className="btn btn-ghost btn-icon" onClick={onClose}>
               <X size={22} strokeWidth={1.75} aria-hidden="true" />
               <span className="sr-only">{t.close}</span>
