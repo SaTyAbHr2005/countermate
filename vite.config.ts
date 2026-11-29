@@ -6,6 +6,10 @@ import react from '@vitejs/plugin-react';
 const API_ROUTES: Record<string, string> = {
   '/api/promo': '/api/promo.ts',
   '/api/health': '/api/health.ts',
+  '/api/auth': '/api/auth.ts',
+  '/api/shop': '/api/shop.ts',
+  '/api/snapshots': '/api/snapshots.ts',
+  '/api/promotions': '/api/promotions.ts',
 };
 
 /**
@@ -54,8 +58,9 @@ function localApi(): Plugin {
 }
 
 export default defineConfig(({ mode }) => {
-  // Make GEMINI_* from a local .env visible to the API handlers in dev only.
-  const env = loadEnv(mode, process.cwd(), 'GEMINI_');
+  // Make server-only settings from a local .env visible to the API handlers.
+  // None of these prefixes start with VITE_, so none reach the browser bundle.
+  const env = loadEnv(mode, process.cwd(), ['GEMINI_', 'MONGODB_', 'GOOGLE_', 'SESSION_']);
   for (const [key, value] of Object.entries(env)) if (value) process.env[key] = value;
 
   return {

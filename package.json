@@ -20,6 +20,8 @@
     "coverage": "vitest run --coverage"
   },
   "dependencies": {
+    "jose": "^6.2.18",
+    "mongodb": "^7.9.1",
     "papaparse": "^5.7.1",
     "qrcode": "^1.5.4",
     "react": "^19.3.1",

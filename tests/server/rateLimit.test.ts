@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { clientKey, createRateLimiter, MAX_TRACKED_KEYS } from '../../server/rateLimit';
 
 describe('createRateLimiter', () => {

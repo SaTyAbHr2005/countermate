@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { handlePromo, MAX_BODY_BYTES, type PromoDeps } from '../../server/promo';
 import { createRateLimiter } from '../../server/rateLimit';
 import type { PromoRequest, PromoResponse } from '../../src/core/promo';

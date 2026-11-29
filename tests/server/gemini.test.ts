@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { GeminiError, generateJson } from '../../server/gemini';
 
 const base = {

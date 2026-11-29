@@ -8,6 +8,7 @@ import {
 } from '../src/core/promo';
 import type { Lang } from '../src/core/schema';
 import { GeminiError, generateJson } from './gemini';
+import { isJson, json, readJson } from './http';
 import { clientKey, createRateLimiter, type RateLimiter } from './rateLimit';
 
 export const MAX_BODY_BYTES = 32 * 1024;
@@ -57,12 +58,6 @@ const RESPONSE_SCHEMA = {
   required: ['messages'],
 };
 
-const json = (status: number, body: unknown, headers: Record<string, string> = {}) =>
-  new Response(JSON.stringify(body), {
-    status,
-    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...headers },
-  });
-
 async function writeWithAi(
   req: PromoRequest,
   deps: Required<Pick<PromoDeps, 'apiKey' | 'model'>> & PromoDeps,
@@ -98,34 +93,6 @@ async function writeWithAi(
 }
 
 /**
- * Reads the body but stops as soon as it passes `max` bytes, so a client that
- * omits Content-Length cannot make the function buffer a huge payload.
- */
-async function readCapped(request: Request, max: number): Promise<string | null> {
-  if (!request.body) return '';
-  const reader = request.body.getReader();
-  const chunks: Uint8Array[] = [];
-  let size = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    size += value.byteLength;
-    if (size > max) {
-      await reader.cancel();
-      return null;
-    }
-    chunks.push(value);
-  }
-  const bytes = new Uint8Array(size);
-  let offset = 0;
-  for (const c of chunks) {
-    bytes.set(c, offset);
-    offset += c.byteLength;
-  }
-  return new TextDecoder().decode(bytes);
-}
-
-/**
  * POST /api/promo: validates the request, writes promotional copy with Gemini
  * when configured, and falls back to built-in templates on any failure.
  */
@@ -139,9 +106,7 @@ export async function handlePromo(request: Request, deps: PromoDeps): Promise<Re
 }
 
 async function respond(request: Request, deps: PromoDeps, requestId: string): Promise<Response> {
-  if (!request.headers.get('content-type')?.toLowerCase().startsWith('application/json')) {
-    return json(415, { error: 'Send JSON.' });
-  }
+  if (!isJson(request)) return json(415, { error: 'Send JSON.' });
   const declared = Number(request.headers.get('content-length') ?? 0);
   if (declared > MAX_BODY_BYTES) return json(413, { error: 'Request is too large.' });
 
@@ -153,15 +118,8 @@ async function respond(request: Request, deps: PromoDeps, requestId: string): Pr
     );
   }
 
-  const text = await readCapped(request, MAX_BODY_BYTES);
-  if (text === null) return json(413, { error: 'Request is too large.' });
-
-  let body: unknown;
-  try {
-    body = JSON.parse(text);
-  } catch {
-    return json(400, { error: 'Request body is not valid JSON.' });
-  }
+  const body = await readJson(request, MAX_BODY_BYTES);
+  if (body instanceof Response) return body;
 
   const parsed = PromoRequestSchema.safeParse(body);
   if (!parsed.success) return json(400, { error: 'Request does not match the expected shape.' });
