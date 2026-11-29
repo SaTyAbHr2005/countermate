@@ -6,8 +6,10 @@ Please report vulnerabilities privately through GitHub: open the repository's Se
 
 ## How CounterMate handles data
 
-- Stock lists stay in the browser. There is no account system and no database.
-- Only product names, prices and quantities are sent to the server, and only when the owner asks for promotional messages. Phone numbers and shop contact details never leave the browser.
+- Anyone can use the demo shop without an account; its data never leaves the browser.
+- Shops that sign in with Google store their profile, daily stock snapshots and promotion results in MongoDB Atlas. Every query is limited to the signed-in shop, and the shop id is taken only from the signed session cookie.
+- CounterMate never sees a password. Sign-in is handled by Google, and the session is a signed, HttpOnly cookie that page scripts cannot read.
+- Only product names, prices and quantities are sent to the AI copywriter, and only when the owner asks for messages. Phone numbers and shop contact details are never sent to it.
 - The Gemini API key, the database connection string and the session secret exist only as server environment variables. It is sent to Google in a request header and never appears in URLs, logs or responses.
 - Server logs record the failure type and a request id, never request contents.
 
