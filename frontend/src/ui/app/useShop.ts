@@ -12,7 +12,12 @@ import {
 import { readPref, writePref } from '../prefs';
 
 const STORE_KEY = 'cm-shop';
-const Saved = z.object({ shop: ShopSchema, items: z.array(ItemSchema).max(2000) });
+// demo marks a sample shop, so it is never mistaken for the owner's stock or synced.
+const Saved = z.object({
+  shop: ShopSchema,
+  items: z.array(ItemSchema).max(2000),
+  demo: z.enum(SAMPLE_SHOP_IDS as [SampleShopId, ...SampleShopId[]]).optional(),
+});
 type ShopState = z.infer<typeof Saved>;
 
 export const BLANK_SHOP: Shop = {
@@ -30,7 +35,7 @@ function isSample(id: string | null): id is SampleShopId {
 export function readSavedShop(): Shop | null {
   try {
     const parsed = Saved.safeParse(JSON.parse(readPref(STORE_KEY) ?? 'null'));
-    return parsed.success ? parsed.data.shop : null;
+    return parsed.success && !parsed.data.demo ? parsed.data.shop : null;
   } catch {
     return null;
   }
@@ -39,7 +44,7 @@ export function readSavedShop(): Shop | null {
 /** ?demo=kirana opens a demo shop; otherwise whatever this device saved last. */
 function initialState(): ShopState | null {
   const demo = new URLSearchParams(location.search).get('demo');
-  if (isSample(demo)) return loadSampleShop(demo);
+  if (isSample(demo)) return { ...loadSampleShop(demo), demo };
   const raw = readPref(STORE_KEY);
   if (!raw) return null;
   try {
@@ -57,10 +62,7 @@ function initialState(): ShopState | null {
  */
 export function useShop() {
   const [state, setState] = useState<ShopState | null>(initialState);
-  const [demoId, setDemoId] = useState<SampleShopId | null>(() => {
-    const d = new URLSearchParams(location.search).get('demo');
-    return isSample(d) ? d : null;
-  });
+  const demoId = state?.demo ?? null;
 
   const save = useCallback((next: ShopState | null) => {
     setState(next);
@@ -69,8 +71,7 @@ export function useShop() {
 
   const loadDemo = useCallback(
     (id: SampleShopId) => {
-      save(loadSampleShop(id));
-      setDemoId(id);
+      save({ ...loadSampleShop(id), demo: id });
       history.replaceState(null, '', `/app?demo=${id}`);
     },
     [save],
@@ -80,7 +81,6 @@ export function useShop() {
     (items: Item[]) => {
       // A demo's profile is not the owner's: start their own shop fresh.
       save({ shop: !demoId && state ? state.shop : BLANK_SHOP, items });
-      setDemoId(null);
       history.replaceState(null, '', '/app');
     },
     [save, state, demoId],
@@ -90,7 +90,6 @@ export function useShop() {
   const restore = useCallback(
     (shop: Shop, items: Item[]) => {
       save({ shop, items });
-      setDemoId(null);
       history.replaceState(null, '', '/app');
     },
     [save],
@@ -114,7 +113,6 @@ export function useShop() {
 
   const clear = useCallback(() => {
     save(null);
-    setDemoId(null);
     history.replaceState(null, '', '/app');
   }, [save]);
 

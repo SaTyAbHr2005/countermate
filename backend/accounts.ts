@@ -37,8 +37,8 @@ export interface AccountDeps {
 
 const SMALL_BODY = 8 * 1024;
 const SNAPSHOT_BODY = 1024 * 1024;
-/** How far back a snapshot may be dated. */
-const MAX_HISTORY_DAYS = 400;
+/** Snapshots are today's stock only (a day either side for time zones). */
+const MAX_HISTORY_DAYS = 1;
 /** How many days one GET may return, keeping responses well under Vercel's 4.5 MB cap. */
 export const MAX_QUERY_DAYS = 90;
 /** Promotions one shop may log per day, so a single account cannot fill the database. */

@@ -87,18 +87,32 @@ export function ShopApp({ onLang }: ShopAppProps) {
     say(t.removed);
   };
 
-  // Signed in with the owner's own stock: save today's list to the account
-  // shortly after it changes, so history builds up day by day.
+  // Signed in with the owner's own stock: save today's list after the owner
+  // changes it. What is already on the device when the page opens is not
+  // pushed, so an old phone never overwrites today's saved stock.
   const items = shop.items;
   const syncFailed = t.syncFailed;
+  const lastSaved = useRef<string | null>(null);
   useEffect(() => {
-    if (!ownShop || items.length === 0) return;
+    if (!ownShop) {
+      lastSaved.current = null;
+      return;
+    }
+    const json = JSON.stringify(items);
+    if (lastSaved.current === null) {
+      lastSaved.current = json;
+      return;
+    }
+    if (json === lastSaved.current || items.length === 0) return;
     const id = setTimeout(() => {
       account
         .saveSnapshot(todayIso(), items)
-        .then(() => setHistVersion((v) => v + 1))
+        .then(() => {
+          lastSaved.current = json;
+          setHistVersion((v) => v + 1);
+        })
         .catch(() => setToast(syncFailed));
-    }, 1200);
+    }, 1500);
     return () => clearTimeout(id);
   }, [ownShop, items, syncFailed]);
 
@@ -107,14 +121,23 @@ export function ShopApp({ onLang }: ShopAppProps) {
     if (!serverShop) return;
     setAccountOpen(false);
     say(t.signedIn);
-    // Own stock on this device wins; otherwise pick up the latest saved day.
-    if (!shop.demoId && shop.items.length > 0) {
-      if (shop.shop?.name === 'My shop') shop.restore(serverShop, shop.items);
-      return;
-    }
+    // The account's own saved stock comes first.
     const saved = await account.snapshots(7).catch(() => []);
     const latest = saved[saved.length - 1];
-    if (latest) shop.restore(serverShop, latest.items);
+    if (latest) {
+      if (shop.demoId || shop.items.length === 0 || confirm(t.useAccountStock)) {
+        shop.restore(serverShop, latest.items);
+      }
+      return;
+    }
+    // A new account: only this device's own (non-demo) stock may be uploaded, and only if asked.
+    if (!shop.demoId && shop.items.length > 0 && confirm(t.uploadDeviceStock)) {
+      shop.restore(shop.shop?.name === 'My shop' ? serverShop : shop.shop!, shop.items);
+      account
+        .saveSnapshot(todayIso(), shop.items)
+        .then(() => setHistVersion((v) => v + 1))
+        .catch(() => say(t.syncFailed));
+    }
   };
 
   const logOffer = (offer: PromoOffer, qty: number) => {
@@ -465,7 +488,10 @@ export function ShopApp({ onLang }: ShopAppProps) {
               type="button"
               className="btn"
               onClick={() => {
+                // Signing out also clears this device, so the next person
+                // to sign in never sees or uploads this shop's stock.
                 void acct.signOut();
+                shop.clear();
                 setAccountOpen(false);
               }}
             >

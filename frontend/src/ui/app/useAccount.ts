@@ -96,5 +96,11 @@ export function useHistory(demoId: SampleShopId | null, signedIn: boolean, versi
     };
   }, [wantOwn, version]);
 
+  // Signing out (or switching to a demo) drops the previous account's history.
+  useEffect(() => {
+    if (!wantOwn) return;
+    return () => setFetched(null);
+  }, [wantOwn]);
+
   return { data: demo ?? (wantOwn ? fetched : null), error: wantOwn ? error : '' };
 }

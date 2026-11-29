@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { addDays, todayIso } from '../../shared/core/dates';
 import {
   handleAuth,
   handlePromotions,
@@ -176,8 +177,10 @@ describe('shop data', () => {
   it('saves one snapshot per day and lists recent history', async () => {
     const { deps, db } = setup();
     const { cookie } = await signIn(deps);
-    const { items } = loadSampleShop('bakery', '2026-11-29');
-    for (const date of ['2026-11-27', '2026-11-28', '2026-11-28', '2026-11-29']) {
+    const today = todayIso();
+    const { items } = loadSampleShop('bakery', today);
+    const [d1, d2, d3] = [addDays(today, -1), today, addDays(today, 1)];
+    for (const date of [d1, d2, d2, d3]) {
       const res = await handleSnapshots(
         call('/api/snapshots', 'POST', { date, items }, { cookie }),
         deps,
@@ -190,11 +193,7 @@ describe('shop data', () => {
       deps,
     );
     const body = await res.json();
-    expect(body.snapshots.map((s: { date: string }) => s.date)).toEqual([
-      '2026-11-27',
-      '2026-11-28',
-      '2026-11-29',
-    ]);
+    expect(body.snapshots.map((s: { date: string }) => s.date)).toEqual([d1, d2, d3]);
   });
 
   it('rejects snapshots dated in the future or holding invalid items', async () => {
@@ -206,6 +205,11 @@ describe('shop data', () => {
       deps,
     );
     expect(future.status).toBe(400);
+    const backdated = await handleSnapshots(
+      call('/api/snapshots', 'POST', { date: '2020-01-01', items }, { cookie }),
+      deps,
+    );
+    expect(backdated.status).toBe(400);
     const badItems = await handleSnapshots(
       call(
         '/api/snapshots',

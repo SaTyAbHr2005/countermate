@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { axe } from 'vitest-axe';
 import { App } from '../../frontend/src/ui/App';
 import { account, AccountError } from '../../frontend/src/services/accountClient';
+import { loadSampleShop } from '../../shared/data/sampleShops';
 
 function respond(routes: Record<string, unknown>) {
   return vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -80,7 +81,7 @@ describe('sign-in and history in the app', () => {
     expect((await axe(container)).violations).toHaveLength(0);
   });
 
-  it('saves the signed-in owner’s own stock to their account', async () => {
+  it('saves only changes the owner makes, never the stock already on the device', async () => {
     const fetchMock = respond({
       'GET /api/auth': { signedIn: true, shop: null },
       'GET /api/snapshots': { snapshots: [] },
@@ -102,16 +103,57 @@ describe('sign-in and history in the app', () => {
             sellPrice: 10,
             soldLast7Days: 14,
           },
+          {
+            id: 'x2',
+            name: 'Old bread',
+            category: 'bakery',
+            qty: 3,
+            unit: 'pkt',
+            sellPrice: 40,
+            soldLast7Days: 7,
+            expiryDate: '2026-01-01',
+          },
         ],
       }),
     );
+    vi.stubGlobal('confirm', () => true);
     history.replaceState(null, '', '/app');
     render(<App />);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledWith('/api/auth', expect.anything()));
+    await new Promise((r) => setTimeout(r, 1800));
+    expect(fetchMock.mock.calls.some(([, init]) => init?.method === 'POST')).toBe(false);
+
+    await userEvent.click(screen.getAllByRole('button', { name: 'Remove from shelf' })[0]!);
     await waitFor(
       () => expect(fetchMock.mock.calls.some(([, init]) => init?.method === 'POST')).toBe(true),
       { timeout: 3000 },
     );
     const post = fetchMock.mock.calls.find(([, init]) => init?.method === 'POST')!;
-    expect(JSON.parse(String(post[1]?.body)).items[0].name).toBe('Parle-G');
+    expect(JSON.parse(String(post[1]?.body)).items.map((i: { name: string }) => i.name)).toEqual([
+      'Parle-G',
+    ]);
+  });
+
+  it('never syncs a demo shop saved on the device', async () => {
+    const fetchMock = respond({
+      'GET /api/auth': { signedIn: true, shop: null },
+      'GET /api/snapshots': { snapshots: [] },
+      'GET /api/promotions': { promotions: [] },
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    vi.stubGlobal('confirm', () => true);
+    // A demo saved on this device, reopened without ?demo, must still count as a demo.
+    localStorage.setItem(
+      'cm-shop',
+      JSON.stringify({ ...loadSampleShop('kirana'), demo: 'kirana' }),
+    );
+    history.replaceState(null, '', '/app');
+    render(<App />);
+    await userEvent.click(
+      screen.getAllByRole('button', { name: 'Remove from shelf' })[0] ??
+        screen.getAllByRole('button', { name: /Make/ })[0]!,
+    );
+    await new Promise((r) => setTimeout(r, 1800));
+    expect(fetchMock.mock.calls.some(([, init]) => init?.method === 'POST')).toBe(false);
   });
 });
