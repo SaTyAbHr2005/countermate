@@ -45,7 +45,15 @@ export const MAX_QUERY_DAYS = 90;
 export const MAX_PROMOTIONS_PER_DAY = 200;
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
-const LoginSchema = z.object({ credential: z.string().min(20).max(4096) }).strict();
+const LoginSchema = z
+  .object({
+    credential: z.string().min(20).max(4096),
+    nonce: z
+      .string()
+      .regex(/^[A-Za-z0-9_-]{16,128}$/)
+      .optional(),
+  })
+  .strict();
 const SnapshotSchema = z.object({ date: isoDate, items: z.array(ItemSchema).max(2000) }).strict();
 const NewPromotionSchema = z
   .object({
@@ -130,7 +138,10 @@ export function handleAuth(request: Request, deps: AccountDeps): Promise<Respons
 
     const verify = deps.verifyGoogle ?? verifyGoogleCredential;
     const identity = await verify(parsed.data.credential, deps.googleClientId);
-    if (!identity) return json(401, { error: 'Sign-in could not be verified.' });
+    // A token carrying a nonce must come with the same nonce the browser created.
+    if (!identity || identity.nonce !== parsed.data.nonce) {
+      return json(401, { error: 'Sign-in could not be verified.' });
+    }
 
     // The Google account id is the shop id; the raw id is never shown to users.
     const id = `g_${identity.sub}`;

@@ -978,8 +978,9 @@ textarea {
   border-radius: var(--radius);
   background: var(--paper);
 }
-.gsi-host {
-  min-height: 44px;
+.google-btn {
+  justify-self: start;
+  min-height: 48px;
 }
 
 /* ---------- Empty state ---------- */

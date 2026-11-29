@@ -37,10 +37,10 @@ export function useAccount() {
     };
   }, []);
 
-  const signIn = useCallback(async (credential: string) => {
+  const signIn = useCallback(async (credential: string, nonce?: string) => {
     setError('');
     try {
-      const res = await account.signIn(credential);
+      const res = await account.signIn(credential, nonce);
       setStatus({ kind: 'signedIn', shop: res.shop });
       return res.shop;
     } catch (e) {

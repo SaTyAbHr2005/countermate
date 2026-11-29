@@ -47,8 +47,8 @@ const send = (method: string, body: unknown): RequestInit => ({
 
 export const account = {
   status: () => call<AuthState>('/api/auth'),
-  signIn: (credential: string) =>
-    call<{ signedIn: true; shop: Shop }>('/api/auth', send('POST', { credential })),
+  signIn: (credential: string, nonce?: string) =>
+    call<{ signedIn: true; shop: Shop }>('/api/auth', send('POST', { credential, nonce })),
   signOut: () => call<{ signedIn: false }>('/api/auth', { method: 'DELETE' }),
   saveShop: (shop: Shop) => call<{ shop: Shop }>('/api/shop', send('PUT', shop)),
   saveSnapshot: (date: string, items: Item[]) =>

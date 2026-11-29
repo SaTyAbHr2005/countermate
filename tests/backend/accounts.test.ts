@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { addDays, todayIso } from '../../shared/core/dates';
+import { addDays } from '../../shared/core/dates';
 import {
   handleAuth,
   handlePromotions,
@@ -177,7 +177,7 @@ describe('shop data', () => {
   it('saves one snapshot per day and lists recent history', async () => {
     const { deps, db } = setup();
     const { cookie } = await signIn(deps);
-    const today = todayIso();
+    const today = '2026-11-29'; // deps.today
     const { items } = loadSampleShop('bakery', today);
     const [d1, d2, d3] = [addDays(today, -1), today, addDays(today, 1)];
     for (const date of [d1, d2, d2, d3]) {
@@ -327,5 +327,26 @@ describe('limits', () => {
     );
     const dates = (await res.json()).snapshots.map((s: { date: string }) => s.date);
     expect(dates).toEqual(['2026-11-20']);
+  });
+});
+
+describe('redirect sign-in nonce', () => {
+  const withNonce = (nonce: string) =>
+    setup({ verifyGoogle: async () => ({ sub: '77', name: 'Ravi', nonce }) }).deps;
+  const login = (deps: AccountDeps, body: unknown) =>
+    handleAuth(call('/api/auth', 'POST', body), deps);
+
+  it('accepts a token whose nonce matches the one the browser sent', async () => {
+    const nonce = 'n'.repeat(32);
+    const res = await login(withNonce(nonce), { credential: 'x'.repeat(40), nonce });
+    expect(res.status).toBe(200);
+  });
+
+  it('rejects a token replayed without its nonce or with another one', async () => {
+    const deps = withNonce('a'.repeat(32));
+    expect((await login(deps, { credential: 'x'.repeat(40) })).status).toBe(401);
+    expect((await login(deps, { credential: 'x'.repeat(40), nonce: 'b'.repeat(32) })).status).toBe(
+      401,
+    );
   });
 });

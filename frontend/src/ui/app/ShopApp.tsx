@@ -3,6 +3,7 @@ import { ChartLine, ChevronDown, Moon, Plus, Store, Sun, Truck, UserRound } from
 import { todayIso } from '../../../../shared/core/dates';
 import type { PromoOffer } from '../../../../shared/core/promo';
 import { account } from '../../services/accountClient';
+import { startGoogleSignIn, takeGoogleReturn } from '../../services/googleRedirect';
 import { rupees } from '../../../../shared/core/templates';
 import { LANES, type Lane, type TriageResult } from '../../../../shared/core/triage';
 import { BrandMark } from '../Brand';
@@ -11,7 +12,6 @@ import { useTheme } from '../prefs';
 import { navigate } from '../router';
 import { AddStock } from './AddStock';
 import { ItemSheet } from './ItemSheet';
-import { GoogleButton } from './GoogleButton';
 import { History } from './History';
 import { ShopDetails } from './ShopDetails';
 import { useAccount, useHistory } from './useAccount';
@@ -116,8 +116,8 @@ export function ShopApp({ onLang }: ShopAppProps) {
     return () => clearTimeout(id);
   }, [ownShop, items, syncFailed]);
 
-  const onCredential = async (credential: string) => {
-    const serverShop = await acct.signIn(credential);
+  const onCredential = async (credential: string, nonce: string) => {
+    const serverShop = await acct.signIn(credential, nonce);
     if (!serverShop) return;
     setAccountOpen(false);
     say(t.signedIn);
@@ -139,6 +139,22 @@ export function ShopApp({ onLang }: ShopAppProps) {
         .catch(() => say(t.syncFailed));
     }
   };
+
+  // Coming back from Google's sign-in page: finish signing in once.
+  const returned = useRef(false);
+  useEffect(() => {
+    if (returned.current) return;
+    returned.current = true;
+    const ret = takeGoogleReturn();
+    if (!ret) return;
+    // Finish after this render, so the board is ready before the sign-in reply.
+    setTimeout(() => {
+      if (ret.kind === 'credential') void onCredential(ret.credential, ret.nonce);
+      else setToast(ret.message);
+    }, 0);
+    // Runs once on arrival; onCredential reads the latest shop when it resolves.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const logOffer = (offer: PromoOffer, qty: number) => {
     if (!ownShop) return;
@@ -466,11 +482,33 @@ export function ShopApp({ onLang }: ShopAppProps) {
         {acct.status.kind === 'signedOut' && (
           <>
             <p>{t.signInBody}</p>
-            <GoogleButton
-              clientId={acct.status.clientId}
-              onCredential={(c) => void onCredential(c)}
-              failedText={t.gisFailed}
-            />
+            <button
+              type="button"
+              className="btn btn-primary google-btn"
+              onClick={() =>
+                acct.status.kind === 'signedOut' && startGoogleSignIn(acct.status.clientId)
+              }
+            >
+              <svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true">
+                <path
+                  fill="#FFC107"
+                  d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"
+                />
+                <path
+                  fill="#FF3D00"
+                  d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"
+                />
+                <path
+                  fill="#4CAF50"
+                  d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"
+                />
+                <path
+                  fill="#1976D2"
+                  d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"
+                />
+              </svg>
+              {t.continueGoogle}
+            </button>
             {acct.error && (
               <p className="notice" data-tone="error" role="alert">
                 {acct.error}

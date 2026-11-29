@@ -12,6 +12,8 @@ const defaultGoogleKeys = () =>
 export interface GoogleIdentity {
   sub: string;
   name?: string;
+  /** Present on tokens from the redirect sign-in; checked against the one the browser sent. */
+  nonce?: string;
 }
 
 /**
@@ -31,7 +33,8 @@ export async function verifyGoogleCredential(
     });
     if (typeof payload.sub !== 'string' || !payload.sub) return null;
     const name = typeof payload.name === 'string' ? payload.name.slice(0, 60) : undefined;
-    return { sub: payload.sub, name };
+    const nonce = typeof payload.nonce === 'string' ? payload.nonce : undefined;
+    return nonce ? { sub: payload.sub, name, nonce } : { sub: payload.sub, name };
   } catch {
     return null;
   }
