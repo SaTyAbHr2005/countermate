@@ -68,6 +68,15 @@ export async function saveShop(db: Db, shopId: string, profile: Shop): Promise<v
 }
 
 /** One snapshot per shop per day; saving again the same day replaces it. */
+/** Erases a shop's profile, history and offers. Only ever matches this shop's id. */
+export async function deleteShopData(db: Db, shopId: string): Promise<void> {
+  await Promise.all([
+    db.collection<ShopDoc>(COLLECTIONS.shops).deleteOne({ _id: shopId }),
+    db.collection(COLLECTIONS.snapshots).deleteMany({ shopId }),
+    db.collection(COLLECTIONS.promotions).deleteMany({ shopId }),
+  ]);
+}
+
 export async function saveSnapshot(db: Db, shopId: string, snapshot: Snapshot): Promise<void> {
   await db
     .collection(COLLECTIONS.snapshots)

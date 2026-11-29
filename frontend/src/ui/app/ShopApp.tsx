@@ -244,6 +244,17 @@ export function ShopApp({ onLang }: ShopAppProps) {
             shop.clear();
             setAccountOpen(false);
           }}
+          onDelete={() => {
+            account.deleteShop().then(
+              () => {
+                void acct.signOut();
+                shop.clear();
+                setAccountOpen(false);
+                say(t.deleted);
+              },
+              () => say(t.deleteFailed),
+            );
+          }}
         />
       </Sheet>
 

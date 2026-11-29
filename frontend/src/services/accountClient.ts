@@ -51,6 +51,7 @@ export const account = {
     call<{ signedIn: true; shop: Shop }>('/api/auth', send('POST', { credential, nonce })),
   signOut: () => call<{ signedIn: false }>('/api/auth', { method: 'DELETE' }),
   saveShop: (shop: Shop) => call<{ shop: Shop }>('/api/shop', send('PUT', shop)),
+  deleteShop: () => call<{ deleted: true }>('/api/shop', { method: 'DELETE' }),
   saveSnapshot: (date: string, items: Item[]) =>
     call<{ saved: string }>('/api/snapshots', send('POST', { date, items })),
   snapshots: (days = 30) =>

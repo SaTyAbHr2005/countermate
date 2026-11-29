@@ -78,6 +78,17 @@ export function fakeDb(): Db & { docs: Record<string, Doc[]> } {
         };
         return cursor;
       },
+      async deleteOne(filter: Doc) {
+        const i = rows.findIndex((d) => matches(d, filter));
+        if (i >= 0) rows.splice(i, 1);
+        return { deletedCount: i >= 0 ? 1 : 0 };
+      },
+      async deleteMany(filter: Doc) {
+        const keep = rows.filter((d) => !matches(d, filter));
+        const deletedCount = rows.length - keep.length;
+        rows.splice(0, rows.length, ...keep);
+        return { deletedCount };
+      },
       async countDocuments(filter: Doc) {
         return rows.filter((d) => matches(d, filter)).length;
       },

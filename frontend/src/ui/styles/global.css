@@ -236,6 +236,22 @@ fieldset.plain > legend {
   color: var(--stamp-text);
 }
 
+.danger-zone {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  margin-top: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+}
+.btn-danger {
+  border-color: var(--error);
+  color: var(--error);
+}
+.btn-danger:hover {
+  background: color-mix(in srgb, var(--error) 10%, transparent);
+}
+
 /* ---------- Chips ---------- */
 .chips {
   display: flex;

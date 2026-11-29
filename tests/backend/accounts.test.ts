@@ -382,3 +382,50 @@ describe('GET /api/summary', () => {
     expect(body.summary.turnover).toBeGreaterThan(0);
   });
 });
+
+describe('DELETE /api/shop', () => {
+  it('needs a signed-in shop and a same-site request', async () => {
+    const { deps } = setup();
+    expect((await handleShop(call('/api/shop', 'DELETE'), deps)).status).toBe(401);
+    const { cookie } = await signIn(deps);
+    const evil = await handleShop(
+      call('/api/shop', 'DELETE', undefined, { cookie, origin: 'https://evil.example' }),
+      deps,
+    );
+    expect(evil.status).toBe(403);
+  });
+
+  it('erases only this shop’s profile, history and offers, then signs out', async () => {
+    const { deps, db } = setup();
+    const one = await signIn(deps, 'user-one-1234567890');
+    const two = await signIn(deps, 'user-two-1234567890');
+    const { items } = loadSampleShop('bakery', '2026-11-29');
+    for (const who of [one, two]) {
+      await handleSnapshots(
+        call('/api/snapshots', 'POST', { date: '2026-11-29', items }, { cookie: who.cookie }),
+        deps,
+      );
+      await handlePromotions(
+        call(
+          '/api/promotions',
+          'POST',
+          { offerId: 'b1', kind: 'clearance', itemName: 'Bread', unitPrice: 38, unitsOffered: 5 },
+          { cookie: who.cookie },
+        ),
+        deps,
+      );
+    }
+
+    const res = await handleShop(
+      call('/api/shop', 'DELETE', undefined, { cookie: one.cookie }),
+      deps,
+    );
+    expect(res.status).toBe(200);
+    expect(res.headers.get('set-cookie')).toMatch(/Max-Age=0/);
+
+    const left = (name: string) => db.docs[name]!.map((d) => String(d.shopId ?? d._id));
+    expect(left('shops')).toEqual(['g_user-two-1234567890']);
+    expect(left('snapshots')).toEqual(['g_user-two-1234567890']);
+    expect(left('promotions')).toEqual(['g_user-two-1234567890']);
+  });
+});

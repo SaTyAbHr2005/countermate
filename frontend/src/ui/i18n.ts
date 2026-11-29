@@ -109,6 +109,12 @@ const en = {
     'Without signing in, CounterMate works on today’s list only. Sign in to keep a record of every day and see turnover by week, month and year, your best sellers and what your offers brought back. The demo shops show what this looks like.',
   guestBanner:
     'You are not signed in, so this list is kept only until you close this page. Sign in to save it and build your sales history.',
+  deleteData: 'Delete my shop data',
+  deleteHint:
+    'Erases your shop profile, every saved day and every offer from your account. This cannot be undone.',
+  confirmDelete: 'Delete all of this shop’s saved records? This cannot be undone.',
+  deleted: 'Your shop data was deleted',
+  deleteFailed: 'Could not delete. Check your connection and try again.',
   shopDetails: 'Shop details',
   shopName: 'Shop name',
   shopArea: 'Area or market',
@@ -245,6 +251,11 @@ const hi: Strings = {
     'साइन इन के बिना CounterMate सिर्फ़ आज की लिस्ट पर काम करता है। साइन इन करें ताकि हर दिन का रिकॉर्ड रहे और हफ़्ते, महीने और साल की बिक्री, सबसे ज़्यादा बिकने वाले सामान और ऑफ़र से आई कमाई दिखे। डेमो दुकानों में यह सब देख सकते हैं।',
   guestBanner:
     'आप साइन इन नहीं हैं, इसलिए यह लिस्ट सिर्फ़ इस पेज के बंद होने तक रहेगी। इसे सेव करने और बिक्री का हिसाब रखने के लिए साइन इन करें।',
+  deleteData: 'मेरी दुकान का डेटा मिटाएँ',
+  deleteHint: 'आपके खाते से दुकान की जानकारी, हर दिन का रिकॉर्ड और सारे ऑफ़र मिट जाएँगे। यह वापस नहीं होगा।',
+  confirmDelete: 'इस दुकान के सारे सेव रिकॉर्ड मिटाएँ? यह वापस नहीं होगा।',
+  deleted: 'आपकी दुकान का डेटा मिटा दिया गया',
+  deleteFailed: 'मिटाया नहीं जा सका। इंटरनेट जाँचकर फिर कोशिश करें।',
   shopDetails: 'दुकान की जानकारी',
   shopName: 'दुकान का नाम',
   shopArea: 'इलाका या बाज़ार',

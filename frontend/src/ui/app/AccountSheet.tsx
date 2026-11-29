@@ -31,10 +31,12 @@ interface AccountSheetProps {
   error: string;
   isDemo: boolean;
   onSignOut: () => void;
+  /** Erases this shop's saved records from the account. */
+  onDelete: () => void;
 }
 
 /** Sign in with Google (by redirect), or sign out and clear this device. */
-export function AccountSheet({ status, error, isDemo, onSignOut }: AccountSheetProps) {
+export function AccountSheet({ status, error, isDemo, onSignOut, onDelete }: AccountSheetProps) {
   const t = useT();
   if (status.kind === 'signedOut') {
     return (
@@ -66,6 +68,16 @@ export function AccountSheet({ status, error, isDemo, onSignOut }: AccountSheetP
       <button type="button" className="btn" onClick={onSignOut}>
         {t.signOut}
       </button>
+      <div className="danger-zone">
+        <p className="src-note">{t.deleteHint}</p>
+        <button
+          type="button"
+          className="btn btn-danger"
+          onClick={() => confirm(t.confirmDelete) && onDelete()}
+        >
+          {t.deleteData}
+        </button>
+      </div>
     </>
   );
 }

@@ -23,6 +23,7 @@ import {
   listSnapshots,
   recordSold,
   saveShop,
+  deleteShopData,
   saveSnapshot,
 } from './store.js';
 
@@ -156,6 +157,11 @@ export function handleAuth(request: Request, deps: AccountDeps): Promise<Respons
 export function handleShop(request: Request, deps: AccountDeps): Promise<Response> {
   return guarded(request, deps, true, async ({ shopId, db }) => {
     if (request.method === 'GET') return json(200, { shop: await getShop(await db(), shopId!) });
+    if (request.method === 'DELETE') {
+      // The owner's right to erase: profile, every saved day and every offer, then sign out.
+      await deleteShopData(await db(), shopId!);
+      return json(200, { deleted: true }, { 'Set-Cookie': clearedCookie });
+    }
     const body = await readJson(request, SMALL_BODY);
     if (body instanceof Response) return body;
     const parsed = ShopSchema.strict().safeParse(body);
