@@ -33,7 +33,7 @@ Out of scope: the paid WhatsApp Business API and scraping quick-commerce prices.
 | CSV parsing | papaparse | Handles quoted fields, BOM and mixed line endings |
 | Validation | zod, one schema shared by browser and API | Same rules on both sides of the trust boundary |
 | QR codes | qrcode | Poster QR that opens the shop's WhatsApp chat |
-| AI | Gemini API free tier through plain `fetch` | Flash-class models, JSON output mode, image input |
+| AI | Gemini API free tier through plain `fetch`, with Groq (`openai/gpt-oss-120b`, free tier) as the backup | JSON output from both; templates if both fail |
 | API | Vercel serverless functions in `/api` (Node) | Deploys with the frontend; keeps the key on the server |
 | Database | MongoDB Atlas (free M0) with the official driver | A daily snapshot is naturally one document; one cached client per function instance |
 | Sign-in | Google Identity Services, verified on the server with `jose` | No passwords to store; sessions are signed HttpOnly cookies |

@@ -1,4 +1,8 @@
-import { templateResponse, type PromoRequest, type PromoResponse } from '../../../shared/core/promo';
+import {
+  templateResponse,
+  type PromoRequest,
+  type PromoResponse,
+} from '../../../shared/core/promo';
 
 export interface PromoClientOptions {
   fetchImpl?: typeof fetch;
@@ -13,7 +17,7 @@ export interface PromoClientOptions {
  */
 export async function requestPromos(
   req: PromoRequest,
-  { fetchImpl = fetch, timeoutMs = 12_000, endpoint = '/api/promo' }: PromoClientOptions = {},
+  { fetchImpl = fetch, timeoutMs = 15_000, endpoint = '/api/promo' }: PromoClientOptions = {},
 ): Promise<PromoResponse> {
   try {
     const res = await fetchImpl(endpoint, {

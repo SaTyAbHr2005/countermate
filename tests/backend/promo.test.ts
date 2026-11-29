@@ -215,3 +215,57 @@ describe('POST /api/promo tracing', () => {
     expect(rejected.headers.get('x-request-id')).toBeTruthy();
   });
 });
+
+describe('POST /api/promo with a backup model', () => {
+  const groqReply = (messages: unknown) =>
+    new Response(
+      JSON.stringify({ choices: [{ message: { content: JSON.stringify({ messages }) } }] }),
+    );
+
+  it('falls back to Groq when Gemini is rate limited', async () => {
+    const log = vi.fn();
+    const fetchImpl = vi.fn(async (url: string) =>
+      url.includes('googleapis')
+        ? new Response('quota', { status: 429 })
+        : groqReply([
+            { id: 'bread', text: 'Brown Bread ab ₹38 (MRP ₹50), sirf 12 bache!' },
+            { id: 'bhujia', text: 'Aloo Bhujia + Coca-Cola ₹130 mein, ₹20 bachao.' },
+          ]),
+    ) as unknown as typeof fetch;
+    const res = await handlePromo(
+      post(validBody),
+      deps({ fetchImpl, log, groqApiKey: 'g', groqModel: 'openai/gpt-oss-120b' }),
+    );
+    const body = await read(res);
+    expect(body.messages.map((m) => m.source)).toEqual(['ai', 'ai']);
+    expect(log.mock.calls[0]![0]).toContain('gemini unavailable (429)');
+  });
+
+  it('uses Groq alone when only Groq is configured', async () => {
+    const fetchImpl = vi.fn(async () =>
+      groqReply([{ id: 'bread', text: 'Bread ₹38, MRP ₹50' }]),
+    ) as unknown as typeof fetch;
+    const body = await read(
+      await handlePromo(
+        post(validBody),
+        deps({ apiKey: undefined, fetchImpl, groqApiKey: 'g', groqModel: 'openai/gpt-oss-20b' }),
+      ),
+    );
+    expect(body.messages.map((m) => m.source)).toEqual(['ai', 'template']);
+  });
+
+  it('uses templates when both models fail', async () => {
+    const log = vi.fn();
+    const fetchImpl = vi.fn(
+      async () => new Response('down', { status: 503 }),
+    ) as unknown as typeof fetch;
+    const body = await read(
+      await handlePromo(
+        post(validBody),
+        deps({ fetchImpl, log, groqApiKey: 'g', groqModel: 'm-1' }),
+      ),
+    );
+    expect(body.messages.every((m) => m.source === 'template')).toBe(true);
+    expect(log).toHaveBeenCalledTimes(2);
+  });
+});

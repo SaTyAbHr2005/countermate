@@ -62,7 +62,7 @@ function localApi(): Plugin {
 export default defineConfig(({ mode }) => {
   // Make server-only settings from a local .env visible to the API handlers.
   // None of these prefixes start with VITE_, so none reach the browser bundle.
-  const env = loadEnv(mode, ROOT, ['GEMINI_', 'MONGODB_', 'GOOGLE_', 'SESSION_']);
+  const env = loadEnv(mode, ROOT, ['GEMINI_', 'GROQ_', 'MONGODB_', 'GOOGLE_', 'SESSION_']);
   for (const [key, value] of Object.entries(env)) if (value) process.env[key] = value;
 
   return {

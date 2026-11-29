@@ -7,18 +7,50 @@ import {
   type PromoResponse,
 } from '../shared/core/promo';
 import type { Lang } from '../shared/core/schema';
-import { GeminiError, generateJson } from './gemini';
+import { generateJson } from './gemini';
+import { generateJsonGroq } from './groq';
 import { isJson, json, readJson } from './http';
+import { LlmError } from './llm';
 import { clientKey, createRateLimiter, type RateLimiter } from './rateLimit';
 
 export const MAX_BODY_BYTES = 32 * 1024;
 
 export interface PromoDeps {
+  /** Gemini, tried first. */
   apiKey?: string;
   model?: string;
+  /** Groq, tried when Gemini is missing, down or rate limited. */
+  groqApiKey?: string;
+  groqModel?: string;
   limiter: RateLimiter;
   fetchImpl?: typeof fetch;
   log?: (message: string) => void;
+}
+
+interface Provider {
+  name: 'gemini' | 'groq';
+  write: (system: string, user: string) => Promise<unknown>;
+}
+
+/** Configured copywriters in the order they are tried. */
+function providers(deps: PromoDeps): Provider[] {
+  const list: Provider[] = [];
+  const { apiKey, model, groqApiKey, groqModel, fetchImpl } = deps;
+  if (apiKey && model) {
+    list.push({
+      name: 'gemini',
+      write: (system, user) =>
+        generateJson({ apiKey, model, system, user, responseSchema: RESPONSE_SCHEMA, fetchImpl }),
+    });
+  }
+  if (groqApiKey && groqModel) {
+    list.push({
+      name: 'groq',
+      write: (system, user) =>
+        generateJsonGroq({ apiKey: groqApiKey, model: groqModel, system, user, fetchImpl }),
+    });
+  }
+  return list;
 }
 
 const LANGUAGE_NAMES: Record<Lang, string> = {
@@ -58,19 +90,8 @@ const RESPONSE_SCHEMA = {
   required: ['messages'],
 };
 
-async function writeWithAi(
-  req: PromoRequest,
-  deps: Required<Pick<PromoDeps, 'apiKey' | 'model'>> & PromoDeps,
-): Promise<PromoResponse> {
-  const raw = await generateJson({
-    apiKey: deps.apiKey,
-    model: deps.model,
-    system: SYSTEM_PROMPT(req.language),
-    user: JSON.stringify({ shop: req.shop, offers: req.offers }),
-    responseSchema: RESPONSE_SCHEMA,
-    fetchImpl: deps.fetchImpl,
-  });
-
+/** Checks each model-written message on its own; anything doubtful becomes a template. */
+function toResponse(req: PromoRequest, raw: unknown): PromoResponse {
   const written = new Map<string, string>();
   const messages = (raw as { messages?: unknown })?.messages;
   if (Array.isArray(messages)) {
@@ -129,16 +150,18 @@ async function respond(request: Request, deps: PromoDeps, requestId: string): Pr
     return json(400, { error: 'Offer ids must be unique.' });
   }
 
-  if (!deps.apiKey || !deps.model) return json(200, templateResponse(req));
-
-  try {
-    return json(200, await writeWithAi(req, { ...deps, apiKey: deps.apiKey, model: deps.model }));
-  } catch (err) {
-    // Log the failure type only, never the request contents or the key.
-    const status = err instanceof GeminiError ? (err.status ?? 'network') : 'unknown';
-    deps.log?.(`promo ${requestId}: AI copy unavailable (${status}); using templates`);
-    return json(200, templateResponse(req));
+  const system = SYSTEM_PROMPT(req.language);
+  const user = JSON.stringify({ shop: req.shop, offers: req.offers });
+  for (const provider of providers(deps)) {
+    try {
+      return json(200, toResponse(req, await provider.write(system, user)));
+    } catch (err) {
+      // Log the failure type only, never the request contents or a key.
+      const status = err instanceof LlmError ? (err.status ?? 'network') : 'unknown';
+      deps.log?.(`promo ${requestId}: ${provider.name} unavailable (${status})`);
+    }
   }
+  return json(200, templateResponse(req));
 }
 
 /** Shared by every request this function instance serves: 10 per minute per address. */
@@ -147,6 +170,8 @@ const sharedLimiter = createRateLimiter(10, 60_000);
 export const productionDeps = (): PromoDeps => ({
   apiKey: process.env.GEMINI_API_KEY,
   model: process.env.GEMINI_MODEL,
+  groqApiKey: process.env.GROQ_API_KEY,
+  groqModel: process.env.GROQ_MODEL,
   limiter: sharedLimiter,
   log: (m) => console.warn(m),
 });

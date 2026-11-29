@@ -2,16 +2,7 @@
  * Minimal Gemini client over plain fetch (no SDK), so the API key stays on the
  * server and the dependency list stays short.
  */
-
-export class GeminiError extends Error {
-  constructor(
-    message: string,
-    readonly status?: number,
-  ) {
-    super(message);
-    this.name = 'GeminiError';
-  }
-}
+import { LlmError, networkError, parseJsonText } from './llm';
 
 export interface GeminiRequest {
   apiKey: string;
@@ -30,7 +21,7 @@ const ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models';
 const MODEL_ID = /^[a-z0-9][a-z0-9.-]{1,63}$/;
 
 export async function generateJson(req: GeminiRequest): Promise<unknown> {
-  if (!MODEL_ID.test(req.model)) throw new GeminiError('Invalid model id');
+  if (!MODEL_ID.test(req.model)) throw new LlmError('Invalid model id');
   const fetchImpl = req.fetchImpl ?? fetch;
 
   let res: Response;
@@ -38,7 +29,7 @@ export async function generateJson(req: GeminiRequest): Promise<unknown> {
     res = await fetchImpl(`${ENDPOINT}/${req.model}:generateContent`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': req.apiKey },
-      signal: AbortSignal.timeout(req.timeoutMs ?? 8_000),
+      signal: AbortSignal.timeout(req.timeoutMs ?? 6_000),
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: req.system }] },
         contents: [{ role: 'user', parts: [{ text: req.user }] }],
@@ -51,22 +42,13 @@ export async function generateJson(req: GeminiRequest): Promise<unknown> {
       }),
     });
   } catch (err) {
-    // AbortSignal timeouts surface as a DOMException named "TimeoutError".
-    const name = (err as { name?: unknown } | null)?.name;
-    throw new GeminiError(typeof name === 'string' && name !== 'Error' ? name : 'Network error');
+    throw networkError(err);
   }
 
-  if (!res.ok) throw new GeminiError(`Gemini returned ${res.status}`, res.status);
+  if (!res.ok) throw new LlmError(`Gemini returned ${res.status}`, res.status);
 
   const body = (await res.json().catch(() => null)) as {
     candidates?: { content?: { parts?: { text?: string }[] } }[];
   } | null;
-  const text = body?.candidates?.[0]?.content?.parts?.[0]?.text;
-  if (!text) throw new GeminiError('Empty response');
-
-  try {
-    return JSON.parse(text) as unknown;
-  } catch {
-    throw new GeminiError('Response was not JSON');
-  }
+  return parseJsonText(body?.candidates?.[0]?.content?.parts?.[0]?.text);
 }

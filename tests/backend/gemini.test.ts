@@ -1,5 +1,6 @@
 // @vitest-environment node
-import { GeminiError, generateJson } from '../../backend/gemini';
+import { generateJson } from '../../backend/gemini';
+import { LlmError } from '../../backend/llm';
 
 const base = {
   apiKey: 'k',
@@ -28,7 +29,7 @@ describe('generateJson', () => {
   });
 
   it.each(['../evil', 'models/x?key=1', 'A B', ''])('refuses the model id %j', async (model) => {
-    await expect(generateJson({ ...base, model, fetchImpl: vi.fn() })).rejects.toThrow(GeminiError);
+    await expect(generateJson({ ...base, model, fetchImpl: vi.fn() })).rejects.toThrow(LlmError);
   });
 
   it('reports the HTTP status on failure', async () => {

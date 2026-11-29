@@ -16,12 +16,14 @@ Everything below is optional. Put it in a `.env` file, which is never committed:
 ```
 GEMINI_API_KEY=     # free key from Google AI Studio, for AI-written messages
 GEMINI_MODEL=       # a current free Flash or Flash-Lite model id
+GROQ_API_KEY=       # optional backup, free key from console.groq.com
+GROQ_MODEL=         # e.g. openai/gpt-oss-120b
 MONGODB_URI=        # MongoDB Atlas connection string, for saved history
 GOOGLE_CLIENT_ID=   # Google OAuth web client id, for sign-in
 SESSION_SECRET=     # at least 32 random characters
 ```
 
-Without the Gemini values the app uses built-in message templates. Without the database and sign-in values, sign-in is switched off and the demo shop still works.
+If Gemini fails or hits its free limit, Groq writes the messages; without either, the app uses built-in templates. Without the database and sign-in values, sign-in is switched off and the demo shop still works.
 
 ## Scripts
 
